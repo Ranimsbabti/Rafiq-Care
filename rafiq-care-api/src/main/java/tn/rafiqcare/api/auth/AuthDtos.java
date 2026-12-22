@@ -19,7 +19,7 @@ public final class AuthDtos {
             @NotNull Boolean ageConfirmed18Plus,
             @NotBlank @Pattern(regexp = "18-29|30-39|40-49|50-59|60\\+", message = "Tranche d'âge invalide") String ageBand,
             @NotBlank @Pattern(regexp = GOVERNORATE, message = "Gouvernorat invalide (code ISO TN-XX)") String governorate,
-            @NotBlank @Pattern(regexp = "Darija|French|MSA|Mixed", message = "Langue invalide") String preferredLanguage,
+            @NotBlank @Pattern(regexp = tn.rafiqcare.api.common.Patterns.LANGUAGE, message = "Langue invalide") String preferredLanguage,
             @Size(max = 100) String displayName,
             @NotNull @Valid Consents consents) {
 

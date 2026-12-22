@@ -115,6 +115,22 @@ public class HealthService {
         return repo.findCheckins(userPid);
     }
 
+    // ------------------------------------------------------------------ Export (M7)
+
+    /** Données de santé exportées. */
+    public record HealthExport(HealthProfileResponse profile, List<CheckinResponse> checkins) {}
+
+    /**
+     * Pour l'export « Mes données » : les données de santé ne sont incluses que si le consentement
+     * santé est actif (même règle que partout). Retourne null sinon, sans lever d'erreur.
+     */
+    public HealthExport exportForUser(UUID userPid) {
+        if (!consents.hasActive(userPid, ConsentService.HEALTH_DATA)) {
+            return null;
+        }
+        return new HealthExport(repo.findProfile(userPid).orElse(null), repo.findCheckins(userPid));
+    }
+
     // ------------------------------------------------------------------ Fertilité
 
     /** Si l'utilisatrice a demandé des informations sur la fertilité, on propose les fiches du sujet. */
@@ -129,11 +145,15 @@ public class HealthService {
         return new FertilityResponse(true, kb.findPublic(FERTILITY_TOPIC, languagesFor(preferred)));
     }
 
-    /** Langue préférée d'abord, puis les langues de repli. « Mixed » est traité comme le français. */
+    /**
+     * Langues des fiches à proposer, par ordre de préférence. Les valeurs sont les mêmes pour la
+     * préférence de l'utilisatrice et pour les fiches : Arabic / French / English. On propose d'abord
+     * sa langue, puis le français en repli (la langue la plus couverte).
+     */
     static List<String> languagesFor(String preferredLanguage) {
         return switch (preferredLanguage) {
-            case "Darija" -> List.of("Darija", "MSA", "French");
-            case "MSA" -> List.of("MSA", "French");
+            case "Arabic" -> List.of("Arabic", "French");
+            case "English" -> List.of("English", "French");
             default -> List.of("French");
         };
     }

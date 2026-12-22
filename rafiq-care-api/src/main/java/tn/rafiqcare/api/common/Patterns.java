@@ -12,7 +12,8 @@ public final class Patterns {
     public static final String AGE_BAND = "18-29|30-39|40-49|50-59|60\\+";
     public static final String GOVERNORATE =
             "TN-(11|12|13|14|21|22|23|31|32|33|34|41|42|43|51|52|53|61|71|72|73|81|82|83)";
-    public static final String LANGUAGE = "Darija|French|MSA|Mixed";
+    /** Langue préférée de l'utilisatrice (users.preferred_language). */
+    public static final String LANGUAGE = "Arabic|French|English";
 
     public static final String CANCER_TYPE = "Breast|Cervical|Other|Prefer not to say";
     public static final String CARE_PHASE =

@@ -46,6 +46,13 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     ResponseEntity<ErrorResponse> handleOther(Exception e) {
+        // Erreurs HTTP standard de Spring (mauvaise méthode, mauvais Content-Type, route inconnue...) :
+        // on garde leur vrai statut (405, 415, 404...) au lieu d'un faux 500.
+        if (e instanceof org.springframework.web.ErrorResponse standard) {
+            return ResponseEntity.status(standard.getStatusCode())
+                    .body(new ErrorResponse("HTTP_" + standard.getStatusCode().value(),
+                            "Requête non supportée ou invalide.", null));
+        }
         log.error("Erreur inattendue", e);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(new ErrorResponse("INTERNAL_ERROR", "Une erreur est survenue.", null));

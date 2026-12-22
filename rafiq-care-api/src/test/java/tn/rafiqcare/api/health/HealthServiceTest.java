@@ -172,20 +172,19 @@ class HealthServiceTest {
         when(repo.findProfile(pid)).thenReturn(Optional.of(
                 new HealthProfileResponse(null, null, null, null, null, true, List.of(), null)));
         when(users.findProfile(pid)).thenReturn(Optional.of(
-                new UserProfile(pid, "40-49", "TN-11", "Darija", LocalDate.of(2026, 3, 1), null)));
+                new UserProfile(pid, "40-49", "TN-11", "Arabic", LocalDate.of(2026, 3, 1), null)));
         when(kb.findPublic(any(), any())).thenReturn(List.of());
 
         FertilityResponse r = service.fertilityContent(pid);
 
         assertTrue(r.interested());
-        verify(kb).findPublic("Fertilité", List.of("Darija", "MSA", "French"));
+        verify(kb).findPublic("Fertilité", List.of("Arabic", "French"));
     }
 
     @Test
     void languageFallbackOrder() {
-        assertEquals(List.of("Darija", "MSA", "French"), HealthService.languagesFor("Darija"));
-        assertEquals(List.of("MSA", "French"), HealthService.languagesFor("MSA"));
+        assertEquals(List.of("Arabic", "French"), HealthService.languagesFor("Arabic"));
+        assertEquals(List.of("English", "French"), HealthService.languagesFor("English"));
         assertEquals(List.of("French"), HealthService.languagesFor("French"));
-        assertEquals(List.of("French"), HealthService.languagesFor("Mixed"));
     }
 }

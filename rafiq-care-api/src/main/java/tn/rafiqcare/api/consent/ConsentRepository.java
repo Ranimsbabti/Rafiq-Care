@@ -24,6 +24,17 @@ public class ConsentRepository {
                 """, userPid, purpose, version);
     }
 
+    /**
+     * Retrait : on ne supprime rien, on change le statut en "Withdrawn" avec la date du retrait
+     * (la preuve du consentement reste). Retourne le nombre de lignes modifiées.
+     */
+    public int withdrawActive(UUID userPid, String purpose) {
+        return jdbc.update("""
+                UPDATE consents SET consent_status = 'Withdrawn', withdrawn_at = now()
+                WHERE user_pid = ? AND consent_purpose = ? AND consent_status = 'Given'
+                """, userPid, purpose);
+    }
+
     public List<ConsentView> findByUser(UUID userPid) {
         return jdbc.query("""
                 SELECT consent_id, consent_purpose, consent_version, consent_status, given_at, withdrawn_at
