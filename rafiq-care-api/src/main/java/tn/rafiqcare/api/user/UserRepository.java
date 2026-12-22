@@ -39,6 +39,14 @@ public class UserRepository {
                 rs.getObject("last_active_date", LocalDate.class)), userPid).stream().findFirst();
     }
 
+    /** M2 : retourne le nombre de lignes modifiées (0 si le compte n'existe plus). */
+    public int updateProfile(UUID userPid, String ageBand, String governorate, String preferredLanguage) {
+        return jdbc.update("""
+                UPDATE users SET age_band = ?, governorate = ?, preferred_language = ?
+                WHERE user_pid = ?
+                """, ageBand, governorate, preferredLanguage, userPid);
+    }
+
     public void touchLastActive(UUID userPid) {
         jdbc.update("UPDATE users SET last_active_date = (now() AT TIME ZONE 'UTC')::date WHERE user_pid = ?", userPid);
     }
