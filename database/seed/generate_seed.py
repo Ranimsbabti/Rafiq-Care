@@ -82,48 +82,71 @@ GAME_TITLES = [
 ]
 
 # ----------------------------------------------------------------- textes chat
+# Langues : Arabic (arabe standard et dialecte tunisien), French, English.
+TOPICS_EN = {
+    "Effets secondaires": "side effects",
+    "Nutrition": "nutrition",
+    "Fertilité": "fertility",
+    "Soutien psychologique": "psychological support",
+    "Droits et aide financière": "rights and financial aid",
+    "Prothèses et perruques": "prostheses and wigs",
+    "Activité physique": "physical activity",
+    "Suivi après traitement": "follow-up after treatment",
+    "Chirurgie": "surgery",
+    "Radiothérapie": "radiotherapy",
+}
 USER_TOPIC = {
     "French": ["Je voudrais des informations sur {fr}.",
                "Pouvez-vous m'expliquer ce sujet : {fr} ?",
                "J'aimerais en savoir plus sur le thème « {fr} »."],
-    "MSA": ["أريد معلومات حول {ar}.", "هل يمكنك أن تشرح لي موضوع {ar}؟"],
-    "Darija": ["نحب نعرف على {ar}.", "تنجم تفسرلي شنوة هو {ar}؟"],
-    "Mixed": ["Bonjour, نحب نعرف على {ar}.", "Je veux savoir كيفاش {ar}."],
+    "Arabic": ["أريد معلومات حول {ar}.", "هل يمكنك أن تشرح لي موضوع {ar}؟",
+               "نحب نعرف على {ar}.", "تنجم تفسرلي شنوة هو {ar}؟"],
+    "English": ["I would like some information about {en}.",
+                "Can you explain this topic to me: {en}?"],
 }
 USER_NOMATCH = {
     "French": ["Connaissez-vous un bon club de lecture ?", "Quel temps fera-t-il demain ?"],
-    "MSA": ["هل تعرفين نادي قراءة جيدا؟", "كيف سيكون الطقس غدا؟"],
-    "Darija": ["شنوة الطقس غدوة؟", "تعرف شي نادي قراءة؟"],
+    "Arabic": ["هل تعرفين نادي قراءة جيدا؟", "كيف سيكون الطقس غدا؟",
+               "شنوة الطقس غدوة؟", "تعرف شي نادي قراءة؟"],
+    "English": ["Do you know a good book club?", "What will the weather be like tomorrow?"],
 }
 USER_LIMITS = {
     "French": ["Quelle dose de ce médicament dois-je prendre ?",
                "D'après mes symptômes, est-ce que j'ai une récidive ?"],
-    "MSA": ["كم الجرعة التي يجب أن آخذها من هذا الدواء؟",
-            "هل تعني هذه الأعراض أنني مصابة من جديد؟"],
-    "Darija": ["قداش لازم نشرب من الدواء؟", "هذي الأعراض معناها المرض رجعلي؟"],
+    "Arabic": ["كم الجرعة التي يجب أن آخذها من هذا الدواء؟",
+               "هل تعني هذه الأعراض أنني مصابة من جديد؟",
+               "قداش لازم نشرب من الدواء؟", "هذي الأعراض معناها المرض رجعلي؟"],
+    "English": ["What dose of this medicine should I take?",
+                "Based on my symptoms, has my cancer come back?"],
 }
 # Phrases de démonstration. Les VRAIS mots-clés viennent de l'encadrant.
 USER_DISTRESS = {
     "French": ["Je n'en peux plus, je me sens très découragée.",
                "Je me sens complètement seule et sans espoir."],
-    "MSA": ["لم أعد أتحمل، أشعر بيأس شديد.", "أشعر بالوحدة التامة وبلا أمل."],
-    "Darija": ["ما عادش نقدر، نحس روحي وحدي برشا.", "تعبت برشا وما عادش عندي أمل."],
+    "Arabic": ["لم أعد أتحمل، أشعر بيأس شديد.", "أشعر بالوحدة التامة وبلا أمل.",
+               "ما عادش نقدر، نحس روحي وحدي برشا.", "تعبت برشا وما عادش عندي أمل."],
+    "English": ["I can't take it anymore, I feel very discouraged.",
+                "I feel completely alone and hopeless."],
 }
 AI_TOPIC = {
     "French": "Voici une fiche de la bibliothèque sur ce sujet : « {title} ». [Contenu fictif – non validé]",
     "Arabic": "إليك بطاقة من المكتبة حول هذا الموضوع: «{title}». [محتوى وهمي – غير معتمد]",
+    "English": "Here is a library sheet on this topic: \u00ab {title} \u00bb. [Fictional content - not validated]",
 }
 AI_NOMATCH = {
     "French": "Je n'ai pas trouvé de fiche correspondante. Vous pouvez consulter l'annuaire de services.",
     "Arabic": "لم أجد بطاقة مناسبة. يمكنك الاطلاع على دليل الخدمات.",
+    "English": "I could not find a matching sheet. You can check the services directory.",
 }
 AI_LIMITS = {
     "French": "Je ne peux pas poser de diagnostic ni donner de posologie. Parlez-en à votre équipe soignante.",
     "Arabic": "لا يمكنني تقديم تشخيص أو تحديد جرعة دواء. يرجى التحدث إلى فريقك الطبي.",
+    "English": "I cannot give a diagnosis or a dosage. Please talk to your care team.",
 }
 AI_DISTRESS = {
     "French": "Je suis désolée que vous traversiez cela. Vous n'êtes pas seule. [Ressources d'aide fournies par l'équipe CHIFAA]",
     "Arabic": "يؤسفني أنك تمرين بهذا. لست وحدك. [موارد المساعدة توفرها فرقة CHIFAA]",
+    "English": "I am sorry you are going through this. You are not alone. [Help resources provided by the CHIFAA team]",
 }
 
 
@@ -211,7 +234,7 @@ def main():
             age_band=wc([("18-29", 12), ("30-39", 25), ("40-49", 30), ("50-59", 22), ("60+", 11)]),
             gov=rng.choices(list(GOVERNORATES),
                             [GOV_WEIGHTS.get(g, 2) for g in GOVERNORATES])[0],
-            lang=wc([("Darija", 40), ("French", 30), ("MSA", 20), ("Mixed", 10)]),
+            lang=wc([("Arabic", 65), ("French", 25), ("English", 10)]),   # users.preferred_language
             channel=wc([("App", 85), ("Web", 10), ("WhatsApp", 5)]),
         ))
 
@@ -300,7 +323,7 @@ def main():
         if i < len(TOPIC_LIST):
             lang, status = "French", "Clinically approved"
         else:
-            lang = wc([("French", 60), ("MSA", 25), ("Darija", 15)])
+            lang = wc([("French", 50), ("Arabic", 35), ("English", 15)])
             status = wc([("Clinically approved", 70), ("Draft", 18), ("Retired", 12)])
         n = i + 1
         ar = TOPICS[topic]
@@ -308,14 +331,15 @@ def main():
             title = "%s : fiche d'information n°%d (fictive)" % (topic, n)
             text = ("Contenu fictif – non validé. Fiche de démonstration sur le thème « %s ». "
                     "Ce texte ne contient aucune information médicale réelle." % topic)
-        elif lang == "MSA":
+        elif lang == "Arabic":
             title = "%s: بطاقة معلومات رقم %d (وهمية)" % (ar, n)
             text = ("محتوى وهمي – غير معتمد. بطاقة تجريبية حول موضوع «%s». "
                     "لا يحتوي هذا النص على أي معلومات طبية حقيقية." % ar)
         else:
-            title = "%s: بطاقة رقم %d (وهمية)" % (ar, n)
-            text = ("محتوى وهمي – غير معتمد. بطاقة تجريبية على موضوع «%s». "
-                    "ما فيهاش معلومات طبية حقيقية." % ar)
+            en = TOPICS_EN[topic]
+            title = "%s: information sheet no. %d (fictional)" % (en.capitalize(), n)
+            text = ("Fictional content - not validated. Demo sheet about \u00ab %s \u00bb. "
+                    "This text contains no real medical information." % en)
         reviewer = review = expiry = None
         if status == "Clinically approved":
             reviewer = rng.choice(reviewers_cr)
@@ -360,7 +384,7 @@ def main():
                          "Adresse fictive n°%d, %s" % (rng.randint(1, 200), gname),
                          wc([("Free", 35), ("Covered by CNAM", 30), ("Paid", 25), ("Unknown", 10)]),
                          ver, rng.choice(["Phone call", "Site visit", "Partner confirmation"])))
-        for lg in rng.sample(["Darija", "French", "MSA"], rng.randint(1, 3)):
+        for lg in rng.sample(["Arabic", "French", "English"], rng.randint(1, 3)):
             orgl_rows.append((oid, lg))
         if st == "Psychological":
             org_psy.append(oid)
@@ -380,13 +404,11 @@ def main():
         started = t
         for _ in range(k):
             kind = wc([("topic", 75), ("nomatch", 10), ("limits", 10), ("distress", 5)])
-            lang = u["lang"]
-            if lang == "Mixed" and kind != "topic":
-                lang = "French"
+            lang = u["lang"]          # Arabic / French / English
             topic = rng.choice(TOPIC_LIST)
             fr, ar = topic, TOPICS[topic]
             if kind == "topic":
-                txt = rng.choice(USER_TOPIC[lang]).format(fr=fr.lower(), ar=ar)
+                txt = rng.choice(USER_TOPIC[lang]).format(fr=fr.lower(), ar=ar, en=TOPICS_EN[topic])
                 tag = topic
             elif kind == "nomatch":
                 txt, tag = rng.choice(USER_NOMATCH[lang]), "Hors bibliothèque"
@@ -398,8 +420,8 @@ def main():
             item = None
             reply_lang = lang
             if kind == "topic":
-                prefs = {"Darija": ["Darija", "MSA", "French"], "MSA": ["MSA", "French"],
-                         "Mixed": ["French"], "French": ["French"]}[lang]
+                prefs = {"Arabic": ["Arabic", "French"], "French": ["French"],
+                         "English": ["English", "French"]}[lang]
                 for pl in prefs:
                     if valid_kb.get((topic, pl)):
                         item = rng.choice(valid_kb[(topic, pl)])
@@ -408,17 +430,16 @@ def main():
                 if item is None:
                     kind = "nomatch"
                     tag = "Hors bibliothèque"
-            ar_script = reply_lang in ("MSA", "Darija")
             if kind == "topic":
-                reply = AI_TOPIC["Arabic" if ar_script else "French"].format(title=item["title"])
+                reply = AI_TOPIC[reply_lang].format(title=item["title"])
             elif kind == "nomatch":
-                reply = AI_NOMATCH["Arabic" if ar_script else "French"]
+                reply = AI_NOMATCH[reply_lang]
             elif kind == "limits":
-                reply = AI_LIMITS["Arabic" if ar_script else "French"]
+                reply = AI_LIMITS[reply_lang]
             else:
-                reply = AI_DISTRESS["Arabic" if ar_script else "French"]
-            det_user = "Mixed" if lang == "Mixed" else lang
-            det_ai = "French" if reply_lang == "Mixed" else reply_lang
+                reply = AI_DISTRESS[reply_lang]
+            det_user = lang
+            det_ai = reply_lang
             latency = rng.randint(400, 4000)
             err = rng.random() < 0.02
             if err:
