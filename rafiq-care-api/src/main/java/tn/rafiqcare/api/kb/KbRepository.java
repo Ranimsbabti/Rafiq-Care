@@ -56,6 +56,16 @@ public class KbRepository {
     }
 
     /** M4 : liste filtrée. Chaque filtre est facultatif ; les valeurs sont toujours des paramètres (jamais concaténées). */
+    /** Toutes les fiches publiques dans ces langues (le classement par mots-clés se fait côté Java). */
+    public List<KbItemView> findAllPublic(List<String> languages) {
+        if (languages.isEmpty()) {
+            return List.of();
+        }
+        String placeholders = String.join(", ", languages.stream().map(l -> "?").toList());
+        return jdbc.query("SELECT " + ITEM_COLUMNS + " FROM v_kb_public WHERE language IN (" + placeholders
+                + ") ORDER BY content_id LIMIT 500", ITEM, languages.toArray());
+    }
+
     public List<KbSummary> search(String topic, String language, String keyword) {
         StringBuilder sql = new StringBuilder(
                 "SELECT content_id, title, topic, language, evidence_level, review_date FROM v_kb_public WHERE 1 = 1");

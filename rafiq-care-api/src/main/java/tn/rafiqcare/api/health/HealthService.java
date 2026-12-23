@@ -150,7 +150,7 @@ public class HealthService {
      * préférence de l'utilisatrice et pour les fiches : Arabic / French / English. On propose d'abord
      * sa langue, puis le français en repli (la langue la plus couverte).
      */
-    static List<String> languagesFor(String preferredLanguage) {
+    public static List<String> languagesFor(String preferredLanguage) {
         return switch (preferredLanguage) {
             case "Arabic" -> List.of("Arabic", "French");
             case "English" -> List.of("English", "French");
