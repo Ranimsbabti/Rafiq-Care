@@ -31,7 +31,7 @@ public final class MessageAnalyzer {
     private static final List<String> DISTRESS = normalizeAll(List.of(
             "n'en peux plus", "sans espoir", "desespere", "desespoir", "decourage", "angoisse",
             "hopeless", "can't take it", "cannot take it", "discouraged", "desperate", "completely alone",
-            "يأس", "بلا أمل", "وحدي", "وحيدة", "لم أعد أتحمل", "ما عادش نقدر", "تعبت برشا"));
+            "يأس", "بلا أمل", "وحدي", "وحيدة", "لم أعد أتحمل", "ما عادش نقدر",  "تعبت برشا","تعبت كثيرا"));
     private static final List<String> DOSAGE = normalizeAll(List.of(
             "quelle dose", "posologie", "combien de comprimes", "what dose", "dosage",
             "how many pills", "how much should i take",

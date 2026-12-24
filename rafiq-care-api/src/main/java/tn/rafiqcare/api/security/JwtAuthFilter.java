@@ -25,16 +25,25 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         this.jwtService = jwtService;
     }
 
+    private static void setAuth(Object principal, String authority) {
+        var auth = new UsernamePasswordAuthenticationToken(
+                principal, null, List.of(new SimpleGrantedAuthority(authority)));
+        SecurityContextHolder.getContext().setAuthentication(auth);
+    }
+
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         String header = request.getHeader("Authorization");
         if (header != null && header.startsWith("Bearer ")) {
-            jwtService.verify(header.substring(7)).ifPresent(user -> {
-                var auth = new UsernamePasswordAuthenticationToken(
-                        user, null, List.of(new SimpleGrantedAuthority("ROLE_" + user.role())));
-                SecurityContextHolder.getContext().setAuthentication(auth);
-            });
+            String token = header.substring(7);
+            var user = jwtService.verify(token);
+            if (user.isPresent()) {
+                setAuth(user.get(), "ROLE_" + user.get().role());
+            } else {
+                // Jeton du personnel : autorité ROLE_STAFF (routes /api/staff/** seulement).
+                jwtService.verifyStaff(token).ifPresent(staff -> setAuth(staff, "ROLE_STAFF"));
+            }
         }
         chain.doFilter(request, response);
     }

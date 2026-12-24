@@ -23,8 +23,9 @@ public class SecurityConfig {
             .csrf(AbstractHttpConfigurer::disable)
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(a -> a
-                .requestMatchers("/api/auth/**").permitAll()   // inscription et connexion
-                .anyRequest().authenticated())                  // tout le reste exige un jeton
+                .requestMatchers("/api/auth/**", "/api/staff/auth/**").permitAll()   // inscription et connexions
+                .requestMatchers("/api/staff/**").hasRole("STAFF")   // back-office : jeton du personnel
+                .anyRequest().hasRole("USER"))                       // app mobile : jeton d'utilisatrice
             .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
             // Le filtre est créé ici (et non déclaré @Component) pour ne pas être enregistré deux fois.
             .addFilterBefore(new JwtAuthFilter(jwtService), UsernamePasswordAuthenticationFilter.class);
