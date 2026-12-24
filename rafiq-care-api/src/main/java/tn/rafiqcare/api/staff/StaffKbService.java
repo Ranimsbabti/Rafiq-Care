@@ -1,12 +1,12 @@
 package tn.rafiqcare.api.staff;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.rafiqcare.api.error.ApiException;
 import tn.rafiqcare.api.security.StaffUser;
 import tn.rafiqcare.api.staff.StaffKbDtos.*;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.Clock;
 import java.time.LocalDate;
@@ -15,7 +15,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
 
 /**
  * B2 : cycle de vie d'une fiche : Draft → Clinically approved → Retired.
@@ -33,7 +32,7 @@ public class StaffKbService {
     private final StaffKbRepository repo;
     private final Clock clock;
 
-    @Autowired
+    @Autowired   // deux constructeurs : on indique à Spring lequel utiliser
     public StaffKbService(StaffKbRepository repo) {
         this(repo, Clock.systemUTC());
     }

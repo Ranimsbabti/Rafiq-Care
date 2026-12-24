@@ -20,6 +20,7 @@ import java.util.UUID;
 @Service
 public class SafetyService {
 
+    private static final String PURPOSE = "Safety follow-up";
     private static final Set<String> STATUSES = Set.of("Open", "In progress", "Resolved", "Closed");
     /** statut actuel → statuts autorisés ensuite. */
     private static final Map<String, Set<String>> NEXT = Map.of(
@@ -31,11 +32,14 @@ public class SafetyService {
     private final SafetyRepository repo;
     private final StaffRepository staff;
     private final OrganisationRepository orgs;
+    private final AccessLogService accessLog;
 
-    public SafetyService(SafetyRepository repo, StaffRepository staff, OrganisationRepository orgs) {
+    public SafetyService(SafetyRepository repo, StaffRepository staff, OrganisationRepository orgs,
+                         AccessLogService accessLog) {
         this.repo = repo;
         this.staff = staff;
         this.orgs = orgs;
+        this.accessLog = accessLog;
     }
 
     public List<SafetyEventView> queue(StaffUser me, String status) {
@@ -44,12 +48,16 @@ public class SafetyService {
         if (s != null && !STATUSES.contains(s)) {
             throw bad("INVALID_STATUS", "Statut invalide (Open, In progress, Resolved ou Closed).");
         }
-        return repo.list(s);
+        List<SafetyEventView> rows = repo.list(s);
+        accessLog.record(me, "safety_events", "list" + (s == null ? "" : " " + s), "Read", PURPOSE);
+        return rows;
     }
 
     public SafetyEventView get(StaffUser me, String eventId) {
         me.requireRole(StaffUser.SAFETY_REVIEWER);
-        return load(eventId);
+        SafetyEventView e = load(eventId);
+        accessLog.record(me, "safety_events", e.eventId(), "Read", PURPOSE);
+        return e;
     }
 
     @Transactional
@@ -74,6 +82,7 @@ public class SafetyService {
         if (repo.assign(UUID.fromString(e.eventId()), target) == 0) {
             throw conflict("INVALID_STATE", "L'événement est déjà résolu ou clos.");
         }
+        accessLog.record(me, "safety_events", e.eventId(), "Edit", PURPOSE);
         return load(eventId);
     }
 
@@ -103,6 +112,7 @@ public class SafetyService {
         }
         repo.updateStatus(UUID.fromString(e.eventId()), r.status(), r.actionTaken(), r.orgId(),
                 r.referralOutcome());
+        accessLog.record(me, "safety_events", e.eventId(), "Edit", PURPOSE);
         return load(eventId);
     }
 

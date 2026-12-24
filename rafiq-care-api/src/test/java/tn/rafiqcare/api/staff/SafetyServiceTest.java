@@ -18,7 +18,8 @@ class SafetyServiceTest {
     private final SafetyRepository repo = mock(SafetyRepository.class);
     private final StaffRepository staff = mock(StaffRepository.class);
     private final OrganisationRepository orgs = mock(OrganisationRepository.class);
-    private final SafetyService service = new SafetyService(repo, staff, orgs);
+    private final AccessLogService accessLog = mock(AccessLogService.class);
+    private final SafetyService service = new SafetyService(repo, staff, orgs, accessLog);
 
     private final UUID id = UUID.randomUUID();
     private final StaffUser sr1 = new StaffUser("SR-01", "Safety reviewer");
@@ -103,6 +104,17 @@ class SafetyServiceTest {
         when(orgs.findById("ORG-999")).thenReturn(Optional.empty());
         assertEquals("INVALID_ORG", assertThrows(ApiException.class, () -> service.updateStatus(sr1,
                 id.toString(), new UpdateStatusRequest("Resolved", "Referral", "ORG-999", null))).code());
+    }
+
+    @Test
+    void everyReadAndEditIsWrittenToTheAccessLog() {
+        event("In progress", "SR-01", null);
+        service.get(sr1, id.toString());
+        verify(accessLog).record(sr1, "safety_events", id.toString(), "Read", "Safety follow-up");
+        service.updateStatus(sr1, id.toString(), new UpdateStatusRequest("Resolved", "Referral", null, null));
+        verify(accessLog).record(sr1, "safety_events", id.toString(), "Edit", "Safety follow-up");
+        service.queue(sr1, "Open");
+        verify(accessLog).record(sr1, "safety_events", "list Open", "Read", "Safety follow-up");
     }
 
     @Test
