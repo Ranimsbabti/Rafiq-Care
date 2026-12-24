@@ -8,7 +8,9 @@ import tn.rafiqcare.api.consent.ConsentRepository;
 import tn.rafiqcare.api.consent.ConsentService;
 import tn.rafiqcare.api.consent.ConsentView;
 import tn.rafiqcare.api.error.ApiException;
+import tn.rafiqcare.api.game.GameRepository;
 import tn.rafiqcare.api.health.HealthService;
+import tn.rafiqcare.api.survey.SurveyRepository;
 import tn.rafiqcare.api.mydata.MyDataDtos.ExportResponse;
 import tn.rafiqcare.api.user.UserProfile;
 import tn.rafiqcare.api.user.UserRepository;
@@ -34,15 +36,20 @@ public class MyDataService {
     private final UserRepository users;
     private final HealthService health;
     private final DataRequestRepository requests;
+    private final GameRepository games;
+    private final SurveyRepository surveys;
     private final AppProperties props;
 
     public MyDataService(ConsentRepository consentRepo, ConsentService consents, UserRepository users,
-                         HealthService health, DataRequestRepository requests, AppProperties props) {
+                         HealthService health, DataRequestRepository requests, GameRepository games,
+                         SurveyRepository surveys, AppProperties props) {
         this.consentRepo = consentRepo;
         this.consents = consents;
         this.users = users;
         this.health = health;
         this.requests = requests;
+        this.games = games;
+        this.surveys = surveys;
         this.props = props;
     }
 
@@ -86,7 +93,8 @@ public class MyDataService {
         UserProfile profile = users.findProfile(userPid).orElseThrow(() ->
                 new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "Compte introuvable."));
         return new ExportResponse(OffsetDateTime.now(ZoneOffset.UTC), profile, consentRepo.findByUser(userPid),
-                health.exportForUser(userPid), requests.findByUser(userPid));
+                health.exportForUser(userPid), requests.findByUser(userPid),
+                games.attemptsOf(userPid), surveys.findByUser(userPid));
     }
 
     private static void checkOptional(String purpose) {

@@ -6,8 +6,10 @@ import tn.rafiqcare.api.TestProps;
 import tn.rafiqcare.api.consent.ConsentRepository;
 import tn.rafiqcare.api.consent.ConsentService;
 import tn.rafiqcare.api.error.ApiException;
+import tn.rafiqcare.api.game.GameRepository;
 import tn.rafiqcare.api.health.HealthService;
 import tn.rafiqcare.api.mydata.MyDataDtos.ExportResponse;
+import tn.rafiqcare.api.survey.SurveyRepository;
 import tn.rafiqcare.api.user.UserProfile;
 import tn.rafiqcare.api.user.UserRepository;
 
@@ -27,12 +29,14 @@ class MyDataServiceTest {
     private final UserRepository users = mock(UserRepository.class);
     private final HealthService health = mock(HealthService.class);
     private final DataRequestRepository requests = mock(DataRequestRepository.class);
+    private final GameRepository games = mock(GameRepository.class);
+    private final SurveyRepository surveys = mock(SurveyRepository.class);
     private final UUID pid = UUID.randomUUID();
     private MyDataService service;
 
     @BeforeEach
     void setUp() {
-        service = new MyDataService(consentRepo, consents, users, health, requests, TestProps.props());
+        service = new MyDataService(consentRepo, consents, users, health, requests, games, surveys, TestProps.props());
     }
 
     // ------------------------------------------------------------ consentements
