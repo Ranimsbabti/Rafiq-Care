@@ -61,7 +61,7 @@ public class DashboardService {
     }
 
     static Average average(double value, long n) {
-        return n < MIN_GROUP ? new Average(null, n, true) : new Average(Math.round(value * 100) / 100.0, n, false);
+        return n < MIN_GROUP ? new Average(null, 0, true) : new Average(Math.round(value * 100) / 100.0, n, false);
     }
 
     private long count(String sql) {

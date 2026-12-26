@@ -23,6 +23,8 @@ public class SecurityConfig {
             .csrf(AbstractHttpConfigurer::disable)
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(a -> a
+                // Pages du back-office (HTML/CSS/JS) : aucune donnée dedans, tout passe par /api/staff/**.
+                .requestMatchers("/admin", "/admin/**").permitAll()
                 .requestMatchers("/api/auth/**", "/api/staff/auth/**").permitAll()   // inscription et connexions
                 .requestMatchers("/api/staff/**").hasRole("STAFF")   // back-office : jeton du personnel
                 .anyRequest().hasRole("USER"))                       // app mobile : jeton d'utilisatrice
