@@ -46,7 +46,7 @@
             android:layout_marginTop="8dp"
             android:text="@string/menu_chat" />
 
-        <!-- Masqué tant que le consentement santé n'est pas confirmé par l'API. -->
+        <!-- « Mon espace santé » et « Enquête » restent masqués sans consentement confirmé par l'API. -->
         <Button
             android:id="@+id/menuHealth"
             android:layout_width="match_parent"
@@ -67,7 +67,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="@string/menu_survey" />
+            android:text="@string/menu_survey"
+            android:visibility="gone" />
 
         <Button
             android:id="@+id/menuProfile"

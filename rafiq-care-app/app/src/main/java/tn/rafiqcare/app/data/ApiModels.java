@@ -1,5 +1,6 @@
 package tn.rafiqcare.app.data;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -184,6 +185,100 @@ public final class ApiModels {
         public String closedAt;
         public String outcome;
         public String status;
+    }
+
+    // ------------------------------------------------------------------ M8 : jeu éducatif
+
+    public static class GameModule {
+        public String moduleId;
+        public String title;
+        public String topic;
+        public int attempts;
+        public Integer bestScore;
+    }
+
+    /** Question sans la bonne réponse : l'API ne la donne qu'à la fin. */
+    public static class Question {
+        public String id;
+        public String text;
+        public List<String> options;
+    }
+
+    public static class StartedAttempt {
+        public String attemptId;
+        public int attemptNumber;
+        public String moduleId;
+        public String title;
+        public List<Question> questions;
+    }
+
+    public static class Answer {
+        public String questionId;
+        public int choice;
+        public Answer(String questionId, int choice) { this.questionId = questionId; this.choice = choice; }
+    }
+
+    public static class AnswersRequest {
+        public List<Answer> answers = new ArrayList<>();
+    }
+
+    public static class PreResult {
+        public int preScore;
+        public int correctCount;
+        public int total;
+    }
+
+    public static class ReviewItem {
+        public String questionId;
+        public String text;
+        public List<String> options;
+        public int yourChoice;
+        public int correctChoice;
+        public boolean correct;
+        public String explanation;
+    }
+
+    public static class FinishResult {
+        public int preScore;
+        public int quizScore;
+        public int improvement;
+        public List<ReviewItem> review;
+    }
+
+    /** Tentative ; les scores sont null si elle n'est pas terminée. */
+    public static class GameAttempt {
+        public String attemptId;
+        public String moduleId;
+        public int attemptNumber;
+        public Integer preScore;
+        public Integer quizScore;
+        public String status;
+        public String completedAt;
+    }
+
+    // ------------------------------------------------------------------ M9 : enquête
+
+    public static class SurveyInfo {
+        public boolean available;
+        public boolean alreadyAnswered;
+        public String wave;
+    }
+
+    public static class SurveyRequest {
+        public List<String> unmetNeeds;
+        public List<String> supportSources;
+        public int satisfaction;
+        public String comment;
+    }
+
+    public static class SurveyAnswer {
+        public String responseId;
+        public String wave;
+        public String date;
+        public List<String> unmetNeeds;
+        public List<String> supportSources;
+        public Integer satisfaction;
+        public String comment;
     }
 
     /** Erreur renvoyée par l'API : {"code":..., "message":..., "fields":{...}}. */

@@ -4,7 +4,6 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -18,11 +17,12 @@ import tn.rafiqcare.app.data.Governorates;
 import tn.rafiqcare.app.data.Languages;
 import tn.rafiqcare.app.data.TokenStore;
 
-/** Accueil : menu des modules (les modules sont branchés un par un). */
+/** Accueil : menu des modules. */
 public class HomeActivity extends AppCompatActivity {
 
     private TextView greeting;
     private View menuHealth;
+    private View menuSurvey;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,16 +30,14 @@ public class HomeActivity extends AppCompatActivity {
         setContentView(R.layout.activity_home);
         greeting = findViewById(R.id.textGreeting);
         menuHealth = findViewById(R.id.menuHealth);
+        menuSurvey = findViewById(R.id.menuSurvey);
 
-        int[] soonButtons = {R.id.menuGame, R.id.menuSurvey};
-        for (int id : soonButtons) {
-            findViewById(id).setOnClickListener(v ->
-                    Toast.makeText(this, R.string.coming_soon, Toast.LENGTH_SHORT).show());
-        }
         open(R.id.menuLibrary, LibraryActivity.class);
         open(R.id.menuDirectory, DirectoryActivity.class);
         open(R.id.menuChat, ChatActivity.class);
         open(R.id.menuHealth, HealthActivity.class);
+        open(R.id.menuGame, GameActivity.class);
+        open(R.id.menuSurvey, SurveyActivity.class);
         open(R.id.menuProfile, ProfileActivity.class);
         open(R.id.menuMyData, MyDataActivity.class);
         findViewById(R.id.btnLogout).setOnClickListener(v -> logout());
@@ -54,7 +52,7 @@ public class HomeActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         loadProfile();
-        loadHealthConsent();
+        loadConsents();
     }
 
     private void loadProfile() {
@@ -75,27 +73,33 @@ public class HomeActivity extends AppCompatActivity {
         });
     }
 
-    /** M3 : « Mon espace santé » n'apparaît que si le consentement santé est actif. */
-    private void loadHealthConsent() {
+    /** « Mon espace santé » (M3) et « Enquête » (M9) n'apparaissent que si leur consentement est actif. */
+    private void loadConsents() {
         ApiClient.get().myConsents().enqueue(new ApiCallback<List<ApiModels.ConsentView>>(this) {
             @Override
             public void onSuccess(List<ApiModels.ConsentView> consents) {
-                boolean active = false;
-                // Liste triée par date : la dernière ligne « Health data » est la décision en vigueur.
-                for (ApiModels.ConsentView c : consents) {
-                    if ("Health data".equals(c.purpose)) {
-                        active = "Given".equals(c.status);
-                    }
-                }
-                menuHealth.setVisibility(active ? View.VISIBLE : View.GONE);
+                menuHealth.setVisibility(isGiven(consents, "Health data") ? View.VISIBLE : View.GONE);
+                menuSurvey.setVisibility(isGiven(consents, "Survey") ? View.VISIBLE : View.GONE);
             }
 
             @Override
             public void onError(String code, String message) {
                 // Dans le doute on masque. L'erreur réseau est déjà affichée par loadProfile().
                 menuHealth.setVisibility(View.GONE);
+                menuSurvey.setVisibility(View.GONE);
             }
         });
+    }
+
+    /** Liste triée par date : la dernière ligne d'une finalité est la décision en vigueur. */
+    private static boolean isGiven(List<ApiModels.ConsentView> consents, String purpose) {
+        boolean given = false;
+        for (ApiModels.ConsentView c : consents) {
+            if (purpose.equals(c.purpose)) {
+                given = "Given".equals(c.status);
+            }
+        }
+        return given;
     }
 
     private void logout() {

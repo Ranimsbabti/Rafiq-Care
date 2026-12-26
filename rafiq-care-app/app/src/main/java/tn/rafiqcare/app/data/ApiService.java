@@ -102,4 +102,32 @@ public interface ApiService {
 
     @POST("api/me/deletion-request")
     Call<ApiModels.DataRequest> requestDeletion();
+
+    // M8 : jeu éducatif
+
+    @GET("api/game/modules")
+    Call<List<ApiModels.GameModule>> gameModules();
+
+    @POST("api/game/modules/{id}/attempts")
+    Call<ApiModels.StartedAttempt> startAttempt(@Path("id") String moduleId);
+
+    @POST("api/game/attempts/{id}/pre")
+    Call<ApiModels.PreResult> sendPreQuiz(@Path("id") String attemptId, @Body ApiModels.AnswersRequest body);
+
+    @POST("api/game/attempts/{id}/finish")
+    Call<ApiModels.FinishResult> finishAttempt(@Path("id") String attemptId, @Body ApiModels.AnswersRequest body);
+
+    @GET("api/game/progress")
+    Call<List<ApiModels.GameAttempt>> gameProgress();
+
+    // M9 : enquête (l'API exige le consentement « Survey »)
+
+    @GET("api/survey")
+    Call<ApiModels.SurveyInfo> surveyInfo();
+
+    @POST("api/survey")
+    Call<ApiModels.SurveyAnswer> sendSurvey(@Body ApiModels.SurveyRequest body);
+
+    @GET("api/survey/mine")
+    Call<List<ApiModels.SurveyAnswer>> mySurveys();
 }

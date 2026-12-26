@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Même ordre que les tableaux de Choices.java. -->
+    <string-array name="unmet_needs_display">
+        <item>Information</item>
+        <item>Soutien émotionnel</item>
+        <item>Aide financière</item>
+        <item>Aide juridique</item>
+        <item>Fertilité</item>
+        <item>Aide pratique au quotidien</item>
+        <item>Autre</item>
+    </string-array>
+
+    <string-array name="support_sources_display">
+        <item>Famille</item>
+        <item>Autres patientes</item>
+        <item>Association</item>
+        <item>Équipe soignante</item>
+        <item>Internet</item>
+        <item>CHIFAA</item>
+    </string-array>
+</resources>

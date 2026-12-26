@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_title">اللعبة التعليمية</string>
+    <string name="game_intro">اختاري وحدة. اختبار قبلي، ثم وقت للقراءة، ثم الاختبار نفسه بعدها.</string>
+    <string name="game_progress">تقدمي</string>
+    <string name="game_not_played">لم تكتمل بعد</string>
+    <string name="game_best_score">أفضل نتيجة: %1$d / 100</string>
+    <string name="game_empty">لا توجد وحدات متاحة حاليا.</string>
+    <string name="game_no_attempt">لا توجد محاولات حاليا.</string>
+    <string name="game_attempt">المحاولة رقم %1$d</string>
+    <string name="game_attempt_unfinished">غير مكتملة</string>
+    <string name="game_before_after">قبل: %1$d / 100. بعد: %2$d / 100.</string>
+    <string name="quiz_french_only">الأسئلة متوفرة بالفرنسية فقط حاليا.</string>
+    <string name="quiz_intro">أجيبي أولا بما تعرفينه. ثم اقرئي البطاقات وأعيدي الاختبار لتري ما تعلمته.</string>
+    <string name="quiz_start">ابدئي</string>
+    <string name="quiz_before">الاختبار القبلي: لا توجد أسئلة خادعة، أجيبي كما تعتقدين.</string>
+    <string name="quiz_submit">تأكيد إجاباتي</string>
+    <string name="quiz_before_score">نتيجتك القبلية: %1$d / 100</string>
+    <string name="quiz_learn">خذي وقتك لقراءة البطاقات حول هذا الموضوع، ثم عودي إلى هنا للاختبار النهائي.</string>
+    <string name="quiz_open_sheets">قراءة البطاقات</string>
+    <string name="quiz_go_after">الانتقال إلى الاختبار النهائي</string>
+    <string name="quiz_after">الاختبار النهائي: ستظهر الشروح بعده مباشرة.</string>
+    <string name="quiz_answer_all">أجيبي عن كل الأسئلة قبل التأكيد.</string>
+    <string name="quiz_better">أحسنت، لقد تقدمتِ!</string>
+    <string name="quiz_encourage">شكرا على مشاركتك. قد تساعدك الشروح أدناه.</string>
+    <string name="quiz_close">إنهاء</string>
+    <string name="quiz_right">✓ إجابة صحيحة</string>
+    <string name="quiz_wrong">للمراجعة</string>
+    <string name="quiz_your_answer">إجابتك: %1$s</string>
+    <string name="quiz_correct_answer">الإجابة الصحيحة: %1$s</string>
+    <string name="survey_title">الاستطلاع</string>
+    <string name="survey_intro">بعض الأسئلة لتحسين التطبيق. يمكنك الإجابة مرة واحدة فقط.</string>
+    <string name="survey_no_consent">يتطلب الاستطلاع موافقتك. يمكنك منحها من «بياناتي».</string>
+    <string name="survey_needs">احتياجات غير ملبّاة</string>
+    <string name="survey_sources">مصادر الدعم لديك</string>
+    <string name="survey_satisfaction">مدى رضاك من 1 إلى 5 (إجباري)</string>
+    <string name="survey_comment">تعليق</string>
+    <string name="survey_comment_hint">اختياري</string>
+    <string name="survey_comment_note">لا تكتبي أسماء أو أرقام هواتف. لا تُقرأ هذه الرسالة بشكل عاجل: إذا احتجت إلى مساعدة، استعملي الدليل.</string>
+    <string name="survey_need_rating">أعطي تقييما من 1 إلى 5 قبل الإرسال.</string>
+    <string name="survey_thanks">شكرا، تم تسجيل إجابتك.</string>
+    <string name="survey_mine">تمت الإجابة في %1$s. مدى الرضا: %2$d / 5.</string>
+    <string name="error_quiz_not_available">لا يوجد اختبار لهذه الوحدة بعد.</string>
+    <string name="error_attempt_finished">هذه المحاولة مكتملة. تجدين نتيجتها في «تقدمي».</string>
+    <string name="error_already_answered">لقد أجبت عن هذا الاستطلاع من قبل.</string>
+</resources>

@@ -87,6 +87,9 @@ public abstract class ApiCallback<T> implements Callback<T> {
             case "CONSENT_NOT_ACTIVE": return R.string.error_consent_not_active;
             case "SESSION_NOT_FOUND": return R.string.error_session_not_found;
             case "MESSAGE_NOT_FOUND": return R.string.error_message_not_found;
+            case "QUIZ_NOT_AVAILABLE": return R.string.error_quiz_not_available;
+            case "ATTEMPT_FINISHED": return R.string.error_attempt_finished;
+            case "ALREADY_ANSWERED": return R.string.error_already_answered;
             default: return 0;
         }
     }

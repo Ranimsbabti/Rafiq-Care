@@ -3,7 +3,7 @@ package tn.rafiqcare.app.data;
 /**
  * Listes fermées, envoyées telles quelles à l'API (identiques à Patterns.java côté
  * serveur). Chaque tableau a le MÊME ORDRE que le tableau traduit « ..._display » de
- * arrays_health.xml ou arrays_services.xml. null = pas de réponse enregistrée.
+ * arrays_health.xml, arrays_services.xml ou arrays_survey.xml. null = pas de réponse enregistrée.
  */
 public final class Choices {
 
@@ -41,6 +41,12 @@ public final class Choices {
             "Peers", "Prosthetics and wigs", "Transport", "CNAM aid"};
 
     public static final String[] COSTS = {"Free", "Covered by CNAM", "Paid", "Unknown"};
+
+    public static final String[] UNMET_NEEDS = {"Information", "Emotional", "Financial", "Legal", "Fertility",
+            "Practical", "Other"};
+
+    public static final String[] SUPPORT_SOURCES = {"Family", "Peers", "Association", "Clinician", "Online",
+            "CHIFAA"};
 
     /** Position de la valeur dans le tableau, ou -1. Accepte null. */
     public static int indexOf(String[] values, String value) {

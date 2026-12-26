@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_title">Jeu éducatif</string>
+    <string name="game_intro">Choisissez un module. Un quiz avant, un temps de lecture, puis le même quiz après.</string>
+    <string name="game_progress">Ma progression</string>
+    <string name="game_not_played">Pas encore terminé</string>
+    <string name="game_best_score">Meilleur score : %1$d / 100</string>
+    <string name="game_empty">Aucun module disponible pour le moment.</string>
+    <string name="game_no_attempt">Aucune tentative pour le moment.</string>
+    <string name="game_attempt">Tentative n° %1$d</string>
+    <string name="game_attempt_unfinished">Non terminée</string>
+    <string name="game_before_after">Avant : %1$d / 100. Après : %2$d / 100.</string>
+    <string name="quiz_french_only">Les questions sont en français pour le moment.</string>
+    <string name="quiz_intro">Répondez d\'abord avec ce que vous savez déjà. Lisez ensuite les fiches, puis refaites le quiz pour voir ce que vous avez appris.</string>
+    <string name="quiz_start">Commencer</string>
+    <string name="quiz_before">Quiz avant : il n\'y a pas de piège, répondez comme vous le pensez.</string>
+    <string name="quiz_submit">Valider mes réponses</string>
+    <string name="quiz_before_score">Votre score avant : %1$d / 100</string>
+    <string name="quiz_learn">Prenez le temps de lire les fiches sur ce sujet. Revenez ensuite ici pour le quiz final.</string>
+    <string name="quiz_open_sheets">Lire les fiches</string>
+    <string name="quiz_go_after">Passer au quiz final</string>
+    <string name="quiz_after">Quiz final : les explications s\'affichent juste après.</string>
+    <string name="quiz_answer_all">Répondez à toutes les questions avant de valider.</string>
+    <string name="quiz_better">Bravo, vous avez progressé !</string>
+    <string name="quiz_encourage">Merci d\'avoir participé. Les explications ci-dessous peuvent vous aider.</string>
+    <string name="quiz_close">Terminer</string>
+    <string name="quiz_right">✓ Bonne réponse</string>
+    <string name="quiz_wrong">À revoir</string>
+    <string name="quiz_your_answer">Votre réponse : %1$s</string>
+    <string name="quiz_correct_answer">Bonne réponse : %1$s</string>
+    <string name="survey_title">Enquête</string>
+    <string name="survey_intro">Quelques questions pour améliorer l\'application. Vous ne pouvez répondre qu\'une fois.</string>
+    <string name="survey_no_consent">L\'enquête demande votre accord. Vous pouvez le donner dans « Mes données ».</string>
+    <string name="survey_needs">Besoins non couverts</string>
+    <string name="survey_sources">Vos sources de soutien</string>
+    <string name="survey_satisfaction">Votre satisfaction, de 1 à 5 (obligatoire)</string>
+    <string name="survey_comment">Commentaire</string>
+    <string name="survey_comment_hint">Facultatif</string>
+    <string name="survey_comment_note">N\'écrivez ni nom ni téléphone. Ce message n\'est pas lu en urgence : si vous avez besoin d\'aide, utilisez l\'annuaire.</string>
+    <string name="survey_need_rating">Donnez une note de 1 à 5 avant d\'envoyer.</string>
+    <string name="survey_thanks">Merci, votre réponse est enregistrée.</string>
+    <string name="survey_mine">Répondu le %1$s. Satisfaction : %2$d / 5.</string>
+    <string name="error_quiz_not_available">Il n\'y a pas encore de quiz pour ce module.</string>
+    <string name="error_attempt_finished">Cette tentative est déjà terminée. Son score est dans « Ma progression ».</string>
+    <string name="error_already_answered">Vous avez déjà répondu à cette enquête.</string>
+</resources>

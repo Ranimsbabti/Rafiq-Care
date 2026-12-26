@@ -33,6 +33,8 @@ import tn.rafiqcare.app.data.OfflineStore;
  */
 public class LibraryActivity extends AppCompatActivity {
 
+    /** Facultatif : sujet présélectionné. */
+    public static final String EXTRA_TOPIC = "topic";
     private static final String STATE_TOPIC = "topic";
 
     private EditText keyword;
@@ -65,6 +67,8 @@ public class LibraryActivity extends AppCompatActivity {
 
         if (savedInstanceState != null) {
             wantedTopic = savedInstanceState.getString(STATE_TOPIC);
+        } else {
+            wantedTopic = getIntent().getStringExtra(EXTRA_TOPIC);
         }
         showTopics(Choices.KB_TOPICS); // affichés tout de suite, remplacés par ceux de l'API
         Forms.fill(language, Forms.withFirst(getString(R.string.all_languages),
