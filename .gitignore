@@ -27,3 +27,5 @@ pswrds.txt
 # Fichiers personnels / secrets
 pswrds.txt
 *.pdf
+copy/
+!gradle-wrapper.jar

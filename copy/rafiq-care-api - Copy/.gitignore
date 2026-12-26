@@ -1,8 +1,0 @@
-target/
-.idea/
-*.iml
-.vscode/
-# Secrets : ne JAMAIS commiter (exigence du projet)
-.env.local
-.env
-src/main/resources/application-local.yml
