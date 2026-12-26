@@ -44,4 +44,12 @@
         android:gravity="center"
         android:text="@string/disclaimer"
         android:textSize="12sp" />
+
+    <Button
+        android:id="@+id/btnStaff"
+        style="?android:attr/buttonBarButtonStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="@string/staff_space" />
 </LinearLayout>

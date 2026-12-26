@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Même ordre que les tableaux de StaffChoices.java. -->
+    <string-array name="staff_roles_display">
+        <item>مسؤول البيانات</item>
+        <item>مراجع سريري</item>
+        <item>مسؤول السلامة</item>
+        <item>فريق المحتوى</item>
+        <item>مدير</item>
+    </string-array>
+
+    <string-array name="staff_sheet_statuses_display">
+        <item>مسودة</item>
+        <item>معتمد سريريا</item>
+        <item>مسحوب</item>
+    </string-array>
+
+    <string-array name="staff_source_types_display">
+        <item>توصية رسمية</item>
+        <item>مقال علمي</item>
+        <item>موقع مؤسسي</item>
+        <item>خبير سريري</item>
+        <item>جمعية مريضات</item>
+    </string-array>
+
+    <string-array name="staff_applicability_display">
+        <item>قابل للتطبيق</item>
+        <item>يحتاج إلى تكييف</item>
+        <item>غير قابل للتطبيق</item>
+    </string-array>
+
+    <string-array name="staff_severities_display">
+        <item>حرجة</item>
+        <item>عالية</item>
+        <item>متوسطة</item>
+        <item>منخفضة</item>
+    </string-array>
+
+    <string-array name="staff_triggers_display">
+        <item>كلمة ضيق</item>
+        <item>إيذاء النفس</item>
+        <item>حالة طبية عاجلة</item>
+        <item>طلب تشخيص</item>
+        <item>طلب جرعة</item>
+        <item>طلب المستخدمة</item>
+        <item>أخرى</item>
+    </string-array>
+
+    <string-array name="staff_event_statuses_display">
+        <item>مفتوح</item>
+        <item>قيد المعالجة</item>
+        <item>تم الحل</item>
+        <item>مغلق</item>
+    </string-array>
+
+    <string-array name="staff_actions_display">
+        <item>مشاركة مورد</item>
+        <item>الاتصال بالشخص</item>
+        <item>التوجيه إلى خدمة</item>
+        <item>لا حاجة لإجراء</item>
+    </string-array>
+
+    <string-array name="staff_referrals_display">
+        <item>تم الاتصال بالخدمة</item>
+        <item>تم حضور الموعد</item>
+        <item>مرفوض</item>
+        <item>غير معروف</item>
+        <item>غير معني</item>
+    </string-array>
+
+    <string-array name="staff_verifications_display">
+        <item>مكالمة هاتفية</item>
+        <item>زيارة ميدانية</item>
+        <item>تأكيد من شريك</item>
+    </string-array>
+
+    <string-array name="staff_request_types_display">
+        <item>الوصول إلى البيانات</item>
+        <item>تصحيح</item>
+        <item>حذف الحساب</item>
+        <item>سحب الموافقة</item>
+        <item>حادثة</item>
+    </string-array>
+
+    <string-array name="staff_request_statuses_display">
+        <item>مفتوح</item>
+        <item>مغلق</item>
+    </string-array>
+
+    <string-array name="staff_log_actions_display">
+        <item>اطلاع</item>
+        <item>تصدير</item>
+        <item>تعديل</item>
+        <item>حذف</item>
+    </string-array>
+
+    <string-array name="staff_log_tables_display">
+        <item>أحداث السلامة</item>
+        <item>الطلبات</item>
+        <item>سجل الوصول</item>
+        <item>الملفات</item>
+    </string-array>
+
+    <string-array name="staff_purposes_display">
+        <item>متابعة السلامة</item>
+        <item>دعم</item>
+        <item>تحليل</item>
+        <item>صيانة</item>
+        <item>تدقيق</item>
+        <item>أخرى</item>
+    </string-array>
+</resources>

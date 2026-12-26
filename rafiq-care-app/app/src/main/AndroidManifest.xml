@@ -70,6 +70,35 @@
         <!-- M9 -->
         <activity android:name=".ui.SurveyActivity" android:exported="false" />
 
+        <!-- Back-office B1 à B7 : espace de l'équipe, avec sa propre connexion. -->
+        <activity android:name=".ui.StaffLoginActivity" android:exported="false" />
+        <activity android:name=".ui.StaffHomeActivity" android:exported="false" />
+        <activity android:name=".ui.StaffDashboardActivity" android:exported="false" />
+        <activity android:name=".ui.StaffSafetyActivity" android:exported="false" />
+        <activity android:name=".ui.StaffSheetsActivity" android:exported="false" />
+        <activity android:name=".ui.StaffSheetEditActivity" android:exported="false" />
+        <activity android:name=".ui.StaffOrgsActivity" android:exported="false" />
+        <activity android:name=".ui.StaffOrgEditActivity" android:exported="false" />
+        <activity android:name=".ui.StaffRequestsActivity" android:exported="false" />
+        <activity android:name=".ui.StaffLogActivity" android:exported="false" />
+        <!-- configChanges : tourner le téléphone ne doit pas effacer une saisie en cours. -->
+        <activity
+            android:name=".ui.StaffSafetyDetailActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
+            android:exported="false" />
+        <activity
+            android:name=".ui.StaffSheetDetailActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
+            android:exported="false" />
+        <activity
+            android:name=".ui.StaffOrgDetailActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
+            android:exported="false" />
+        <activity
+            android:name=".ui.StaffRequestDetailActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
+            android:exported="false" />
+
         <!-- Garde en mémoire la langue choisie sur Android 12 et moins (Android 13+ le fait seul). -->
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"

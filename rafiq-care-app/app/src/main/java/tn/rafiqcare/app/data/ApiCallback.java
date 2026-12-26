@@ -57,6 +57,12 @@ public abstract class ApiCallback<T> implements Callback<T> {
         onError(err.code, display(err));
     }
 
+    /** Affiche l'erreur sans toucher à la session (utilisé aussi par l'espace équipe). */
+    protected final void fail(Response<T> response) {
+        ApiModels.ApiError err = parse(response);
+        onError(err.code, display(err));
+    }
+
     @Override
     public void onFailure(Call<T> call, Throwable t) {
         onError(NETWORK, context.getString(R.string.error_network));
@@ -93,6 +99,13 @@ public abstract class ApiCallback<T> implements Callback<T> {
             case "QUIZ_NOT_AVAILABLE": return R.string.error_quiz_not_available;
             case "ATTEMPT_FINISHED": return R.string.error_attempt_finished;
             case "ALREADY_ANSWERED": return R.string.error_already_answered;
+            case "BAD_CREDENTIALS": return R.string.staff_bad_credentials;
+            case "INVALID_ORG": return R.string.staff_invalid_org;
+            case "INVALID_REVIEWER": return R.string.staff_invalid_reviewer;
+            case "INVALID_STATE": return R.string.staff_invalid_state;
+            case "ALREADY_ASSIGNED":
+            case "NOT_ASSIGNED": return R.string.staff_not_assigned;
+            case "NO_ACCOUNT": return R.string.staff_no_account;
             default: return 0;
         }
     }

@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Même ordre que les tableaux de StaffChoices.java. -->
+    <string-array name="staff_roles_display">
+        <item>Data steward</item>
+        <item>Clinical reviewer</item>
+        <item>Safety reviewer</item>
+        <item>Content team</item>
+        <item>Administrator</item>
+    </string-array>
+
+    <string-array name="staff_sheet_statuses_display">
+        <item>Draft</item>
+        <item>Clinically approved</item>
+        <item>Retired</item>
+    </string-array>
+
+    <string-array name="staff_source_types_display">
+        <item>Official guideline</item>
+        <item>Peer-reviewed article</item>
+        <item>Institutional site</item>
+        <item>Clinical expert</item>
+        <item>Patient association</item>
+    </string-array>
+
+    <string-array name="staff_applicability_display">
+        <item>Applies</item>
+        <item>Needs adaptation</item>
+        <item>Not applicable</item>
+    </string-array>
+
+    <string-array name="staff_severities_display">
+        <item>Critical</item>
+        <item>High</item>
+        <item>Medium</item>
+        <item>Low</item>
+    </string-array>
+
+    <string-array name="staff_triggers_display">
+        <item>Distress keyword</item>
+        <item>Self-harm mention</item>
+        <item>Medical emergency</item>
+        <item>Diagnosis request</item>
+        <item>Dosage request</item>
+        <item>User request</item>
+        <item>Other</item>
+    </string-array>
+
+    <string-array name="staff_event_statuses_display">
+        <item>Open</item>
+        <item>In progress</item>
+        <item>Resolved</item>
+        <item>Closed</item>
+    </string-array>
+
+    <string-array name="staff_actions_display">
+        <item>Resource shared</item>
+        <item>Human contacted</item>
+        <item>Referral</item>
+        <item>None needed</item>
+    </string-array>
+
+    <string-array name="staff_referrals_display">
+        <item>Contacted</item>
+        <item>Attended</item>
+        <item>Declined</item>
+        <item>Unknown</item>
+        <item>Not applicable</item>
+    </string-array>
+
+    <string-array name="staff_verifications_display">
+        <item>Phone call</item>
+        <item>Site visit</item>
+        <item>Partner confirmation</item>
+    </string-array>
+
+    <string-array name="staff_request_types_display">
+        <item>Access request</item>
+        <item>Rectification</item>
+        <item>Account deletion</item>
+        <item>Consent withdrawal</item>
+        <item>Incident</item>
+    </string-array>
+
+    <string-array name="staff_request_statuses_display">
+        <item>Open</item>
+        <item>Closed</item>
+    </string-array>
+
+    <string-array name="staff_log_actions_display">
+        <item>Read</item>
+        <item>Export</item>
+        <item>Edit</item>
+        <item>Delete</item>
+    </string-array>
+
+    <string-array name="staff_log_tables_display">
+        <item>Safety events</item>
+        <item>Requests</item>
+        <item>Access log</item>
+        <item>Profiles</item>
+    </string-array>
+
+    <string-array name="staff_purposes_display">
+        <item>Safety follow-up</item>
+        <item>Support</item>
+        <item>Analysis</item>
+        <item>Maintenance</item>
+        <item>Audit</item>
+        <item>Other</item>
+    </string-array>
+</resources>

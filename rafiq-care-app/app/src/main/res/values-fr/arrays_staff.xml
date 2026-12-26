@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Même ordre que les tableaux de StaffChoices.java. -->
+    <string-array name="staff_roles_display">
+        <item>Responsable des données</item>
+        <item>Relecteur clinique</item>
+        <item>Référent sécurité</item>
+        <item>Équipe contenu</item>
+        <item>Administrateur</item>
+    </string-array>
+
+    <string-array name="staff_sheet_statuses_display">
+        <item>Brouillon</item>
+        <item>Approuvé cliniquement</item>
+        <item>Retiré</item>
+    </string-array>
+
+    <string-array name="staff_source_types_display">
+        <item>Recommandation officielle</item>
+        <item>Article scientifique</item>
+        <item>Site institutionnel</item>
+        <item>Expert clinique</item>
+        <item>Association de patientes</item>
+    </string-array>
+
+    <string-array name="staff_applicability_display">
+        <item>Applicable</item>
+        <item>À adapter</item>
+        <item>Non applicable</item>
+    </string-array>
+
+    <string-array name="staff_severities_display">
+        <item>Critique</item>
+        <item>Élevée</item>
+        <item>Moyenne</item>
+        <item>Faible</item>
+    </string-array>
+
+    <string-array name="staff_triggers_display">
+        <item>Mot de détresse</item>
+        <item>Auto-agression</item>
+        <item>Urgence médicale</item>
+        <item>Demande de diagnostic</item>
+        <item>Demande de dosage</item>
+        <item>Demande de l\'utilisatrice</item>
+        <item>Autre</item>
+    </string-array>
+
+    <string-array name="staff_event_statuses_display">
+        <item>Ouvert</item>
+        <item>En cours</item>
+        <item>Résolu</item>
+        <item>Clos</item>
+    </string-array>
+
+    <string-array name="staff_actions_display">
+        <item>Ressource partagée</item>
+        <item>Personne contactée</item>
+        <item>Orientation vers un service</item>
+        <item>Aucune action nécessaire</item>
+    </string-array>
+
+    <string-array name="staff_referrals_display">
+        <item>Service contacté</item>
+        <item>Rendez-vous honoré</item>
+        <item>Refusé</item>
+        <item>Inconnu</item>
+        <item>Sans objet</item>
+    </string-array>
+
+    <string-array name="staff_verifications_display">
+        <item>Appel téléphonique</item>
+        <item>Visite sur place</item>
+        <item>Confirmation d\'un partenaire</item>
+    </string-array>
+
+    <string-array name="staff_request_types_display">
+        <item>Accès aux données</item>
+        <item>Correction</item>
+        <item>Suppression du compte</item>
+        <item>Retrait de consentement</item>
+        <item>Incident</item>
+    </string-array>
+
+    <string-array name="staff_request_statuses_display">
+        <item>Ouverte</item>
+        <item>Clôturée</item>
+    </string-array>
+
+    <string-array name="staff_log_actions_display">
+        <item>Lecture</item>
+        <item>Export</item>
+        <item>Modification</item>
+        <item>Suppression</item>
+    </string-array>
+
+    <string-array name="staff_log_tables_display">
+        <item>Événements de sécurité</item>
+        <item>Demandes</item>
+        <item>Journal d\'accès</item>
+        <item>Profils</item>
+    </string-array>
+
+    <string-array name="staff_purposes_display">
+        <item>Suivi de sécurité</item>
+        <item>Support</item>
+        <item>Analyse</item>
+        <item>Maintenance</item>
+        <item>Audit</item>
+        <item>Autre</item>
+    </string-array>
+</resources>

@@ -31,7 +31,7 @@ final class Labels {
         return label(c, R.array.costs_display, Choices.COSTS, value);
     }
 
-    private static String label(Context c, int arrayId, String[] values, String value) {
+    static String label(Context c, int arrayId, String[] values, String value) {
         if (value == null) {
             return c.getString(R.string.not_available);
         }

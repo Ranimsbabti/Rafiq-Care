@@ -17,5 +17,7 @@ public class WelcomeActivity extends AppCompatActivity {
                 startActivity(new Intent(this, RegisterActivity.class)));
         findViewById(R.id.btnLogin).setOnClickListener(v ->
                 startActivity(new Intent(this, LoginActivity.class)));
+        findViewById(R.id.btnStaff).setOnClickListener(v ->
+                startActivity(new Intent(this, StaffLoginActivity.class)));
     }
 }
