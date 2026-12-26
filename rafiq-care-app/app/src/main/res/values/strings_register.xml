@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="register_step">Étape %1$d sur %2$d</string>
+    <string name="register_accept">J\'accepte</string>
+    <string name="register_refuse">Je refuse</string>
+    <string name="register_leave">Retour à l\'accueil</string>
+    <string name="register_age_title">Avez-vous 18 ans ou plus ?</string>
+    <string name="register_age_text">Rafiq Care est réservé aux personnes majeures. L\'application informe et oriente. Elle ne pose aucun diagnostic, ne donne aucune posologie et ne remplace pas votre équipe soignante.</string>
+    <string name="register_age_yes">Oui, j\'ai 18 ans ou plus</string>
+    <string name="register_age_no">Non, j\'ai moins de 18 ans</string>
+    <string name="register_under18_title">Ce service n\'est pas pour les moins de 18 ans</string>
+    <string name="register_under18_text">Tu ne peux pas créer de compte, mais tu n\'as pas à rester seule avec tes questions. Parle à un adulte de confiance : un parent, ton médecin, ou l\'infirmerie de ton école. Si c\'est urgent, demande tout de suite de l\'aide à un adulte près de toi.</string>
+    <string name="register_service_title">Utilisation du service</string>
+    <string name="register_service_text">Pour créer votre compte, nous enregistrons votre téléphone (chiffré), votre tranche d\'âge, votre gouvernorat, votre langue et vos conversations avec le chat. Votre téléphone est gardé à part du reste. Cet accord est obligatoire. Vous pouvez demander la suppression du compte à tout moment.</string>
+    <string name="register_health_title">Données de santé</string>
+    <string name="register_health_text">Acceptez-vous d\'enregistrer votre parcours de soins et vos bilans, pour personnaliser l\'application ? Cet accord est facultatif. Si vous refusez, « Mon espace santé » reste masqué et tout le reste fonctionne. Vous pourrez changer d\'avis dans « Mes données ».</string>
+    <string name="register_survey_title">Enquêtes</string>
+    <string name="register_survey_text">Acceptez-vous de répondre à de courtes enquêtes de satisfaction ? Cet accord est facultatif. Si vous refusez, aucune enquête ne vous sera proposée. Vous pourrez changer d\'avis dans « Mes données ».</string>
+    <string name="register_refused_title">Le compte ne peut pas être créé</string>
+    <string name="register_refused_text">Sans cet accord, nous ne pouvons pas enregistrer de compte. Rien n\'a été gardé. Appuyez sur la touche retour du téléphone pour relire le texte et changer de réponse.</string>
+    <string name="register_profile_text">Dernière étape. Votre numéro sert seulement à vous connecter.</string>
+    <string name="error_phone">Entrez un numéro d\'au moins 8 chiffres.</string>
+</resources>

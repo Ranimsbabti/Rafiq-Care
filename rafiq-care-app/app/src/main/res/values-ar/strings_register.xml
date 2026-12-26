@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="register_step">الخطوة %1$d من %2$d</string>
+    <string name="register_accept">أوافق</string>
+    <string name="register_refuse">لا أوافق</string>
+    <string name="register_leave">العودة إلى البداية</string>
+    <string name="register_age_title">هل عمرك 18 سنة أو أكثر؟</string>
+    <string name="register_age_text">رفيق كير مخصص للبالغين. يقدم التطبيق المعلومات والتوجيه. لا يقدم أي تشخيص ولا أي جرعة دواء، ولا يغني عن فريقك الطبي.</string>
+    <string name="register_age_yes">نعم، عمري 18 سنة أو أكثر</string>
+    <string name="register_age_no">لا، عمري أقل من 18 سنة</string>
+    <string name="register_under18_title">هذه الخدمة ليست لمن هم دون 18 سنة</string>
+    <string name="register_under18_text">لا يمكنك إنشاء حساب، لكن لست مضطرة للبقاء وحدك مع أسئلتك. تحدثي مع شخص بالغ تثقين به: أحد والديك أو طبيبك أو ممرض مدرستك. إذا كان الأمر عاجلا، اطلبي فورا المساعدة من شخص بالغ قريب منك.</string>
+    <string name="register_service_title">استخدام الخدمة</string>
+    <string name="register_service_text">لإنشاء حسابك، نسجل رقم هاتفك (مشفرا) وفئتك العمرية وولايتك ولغتك ومحادثاتك. يُحفظ رقم هاتفك منفصلا عن بقية البيانات. هذه الموافقة إجبارية. يمكنك طلب حذف الحساب في أي وقت.</string>
+    <string name="register_health_title">البيانات الصحية</string>
+    <string name="register_health_text">هل توافقين على تسجيل مسارك العلاجي ومتابعاتك لتخصيص التطبيق؟ هذه الموافقة اختيارية. إذا رفضت، يبقى «فضائي الصحي» مخفيا ويعمل كل الباقي. يمكنك تغيير رأيك من «بياناتي».</string>
+    <string name="register_survey_title">الاستطلاعات</string>
+    <string name="register_survey_text">هل توافقين على الإجابة عن استطلاعات رضا قصيرة؟ هذه الموافقة اختيارية. إذا رفضت، لن يُعرض عليك أي استطلاع. يمكنك تغيير رأيك من «بياناتي».</string>
+    <string name="register_refused_title">لا يمكن إنشاء الحساب</string>
+    <string name="register_refused_text">دون هذه الموافقة، لا يمكننا تسجيل حساب. لم نحتفظ بأي شيء. اضغطي على زر الرجوع في الهاتف لإعادة قراءة النص وتغيير إجابتك.</string>
+    <string name="register_profile_text">الخطوة الأخيرة. يُستخدم رقمك لتسجيل الدخول فقط.</string>
+    <string name="error_phone">أدخلي رقما من 8 أرقام على الأقل.</string>
+</resources>

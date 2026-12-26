@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="register_step">Step %1$d of %2$d</string>
+    <string name="register_accept">I accept</string>
+    <string name="register_refuse">I decline</string>
+    <string name="register_leave">Back to the start</string>
+    <string name="register_age_title">Are you 18 or older?</string>
+    <string name="register_age_text">Rafiq Care is for adults only. The app informs and guides. It gives no diagnosis and no dosage, and does not replace your care team.</string>
+    <string name="register_age_yes">Yes, I am 18 or older</string>
+    <string name="register_age_no">No, I am under 18</string>
+    <string name="register_under18_title">This service is not for people under 18</string>
+    <string name="register_under18_text">You cannot create an account, but you do not have to be alone with your questions. Talk to an adult you trust: a parent, your doctor, or your school nurse. If it is urgent, ask an adult near you for help right away.</string>
+    <string name="register_service_title">Use of the service</string>
+    <string name="register_service_text">To create your account, we record your phone number (encrypted), age range, governorate, language and chat conversations. Your phone number is kept apart from the rest. This consent is required. You can ask for your account to be deleted at any time.</string>
+    <string name="register_health_title">Health data</string>
+    <string name="register_health_text">Do you agree to record your care journey and check-ins, to personalise the app? This consent is optional. If you decline, \"My health space\" stays hidden and everything else works. You can change your mind in \"My data\".</string>
+    <string name="register_survey_title">Surveys</string>
+    <string name="register_survey_text">Do you agree to answer short satisfaction surveys? This consent is optional. If you decline, no surveys will be offered to you. You can change your mind in \"My data\".</string>
+    <string name="register_refused_title">The account cannot be created</string>
+    <string name="register_refused_text">Without this consent, we cannot create an account. Nothing has been kept. Press the phone\'s back button to read the text again and change your answer.</string>
+    <string name="register_profile_text">Last step. Your number is only used to sign in.</string>
+    <string name="error_phone">Enter a number with at least 8 digits.</string>
+</resources>
