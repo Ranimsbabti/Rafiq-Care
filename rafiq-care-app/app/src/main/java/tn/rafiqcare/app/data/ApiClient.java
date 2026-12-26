@@ -15,6 +15,11 @@ public final class ApiClient {
 
     private ApiClient() {}
 
+    /** Réservé aux tests d'interface : remplace l'API par une fausse. null = revenir à la vraie. */
+    public static synchronized void replaceForTests(ApiService fake) {
+        service = fake;
+    }
+
     public static synchronized ApiService get() {
         if (service == null) {
             OkHttpClient http = new OkHttpClient.Builder()
