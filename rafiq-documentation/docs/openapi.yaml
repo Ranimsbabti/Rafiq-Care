@@ -1,0 +1,3257 @@
+openapi: 3.0.3
+info:
+  title: Rafiq Care API
+  version: 1.0.0
+  description: 'API de Rafiq Care (projet étudiant GLSI3). Toutes les données sont fictives.
+
+
+    - Les routes `/api/auth/**` et `/api/staff/auth/**` sont publiques. Toutes les autres demandent un jeton `Bearer`.
+
+    - Le jeton d''une utilisatrice ne donne pas accès à `/api/staff/**`, et inversement.
+
+    - L''identité vient toujours du jeton, jamais de l''adresse : une utilisatrice ne peut lire que ses données.
+
+    - Les dates sont en UTC, au format ISO 8601.
+
+    - Toutes les erreurs ont la forme `{code, message, fields}`.'
+servers:
+- url: http://localhost:8081
+  description: Développement
+security:
+- bearerAuth: []
+tags:
+- name: M1 Inscription
+- name: M2 Profil
+- name: M3 Espace santé
+- name: M4 Bibliothèque
+- name: M5 Chat
+- name: M6 Annuaire
+- name: M7 Mes données
+- name: M8 Jeu
+- name: M9 Enquête
+- name: B1 Connexion équipe
+- name: B2 Contenus
+- name: B3 File de sécurité
+- name: B4 Annuaire équipe
+- name: B5 Demandes
+- name: B6 Journal d'accès
+- name: B7 Tableau de bord
+paths:
+  /api/auth/register:
+    post:
+      tags:
+      - M1 Inscription
+      summary: Crée le compte, avec un consentement par finalité
+      operationId: authRegister
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisterResponse'
+        '400':
+          description: 'Demande invalide : VALIDATION_ERROR, AGE_NOT_CONFIRMED, CONSENT_REQUIRED, INVALID_PHONE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Impossible dans l''état actuel : PHONE_ALREADY_REGISTERED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/auth/request-code:
+    post:
+      tags:
+      - M1 Inscription
+      summary: Demande un code SMS (simulé). Même réponse si le numéro n'existe pas
+      operationId: authRequestCode
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CodeRequest'
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CodeResponse'
+        '400':
+          description: 'Demande invalide : VALIDATION_ERROR, INVALID_PHONE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/auth/verify-code:
+    post:
+      tags:
+      - M1 Inscription
+      summary: Échange le code contre un jeton (60 minutes)
+      operationId: authVerifyCode
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthVerifyRequest'
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '400':
+          description: 'Demande invalide : VALIDATION_ERROR'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Non connectée, jeton expiré ou identifiants refusés : INVALID_CODE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/chat/sessions:
+    post:
+      tags:
+      - M5 Chat
+      summary: Ouvre une conversation
+      operationId: chatStart
+      description: 'Accès : Utilisatrice.'
+      responses:
+        '201':
+          description: Créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionView'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+    get:
+      tags:
+      - M5 Chat
+      summary: Mes conversations
+      operationId: chatSessions
+      description: 'Accès : Utilisatrice.'
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SessionView'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+  /api/chat/sessions/{sessionId}/messages:
+    get:
+      tags:
+      - M5 Chat
+      summary: Messages d'une conversation
+      operationId: chatHistory
+      description: 'Accès : Utilisatrice.'
+      parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MessageView'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '404':
+          description: 'Introuvable : SESSION_NOT_FOUND'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      tags:
+      - M5 Chat
+      summary: Envoie un message. En cas de détresse, distress vaut true, helpResources est rempli et un événement de sécurité
+        est créé
+      operationId: chatSend
+      description: 'Accès : Utilisatrice.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendMessageRequest'
+      parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '201':
+          description: Créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatReply'
+        '400':
+          description: 'Demande invalide : VALIDATION_ERROR, EMPTY_MESSAGE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '404':
+          description: 'Introuvable : SESSION_NOT_FOUND'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/chat/messages/{messageId}/feedback:
+    put:
+      tags:
+      - M5 Chat
+      summary: Note une réponse de 1 à 5
+      operationId: chatRate
+      description: 'Accès : Utilisatrice.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeedbackRequest'
+      parameters:
+      - name: messageId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Enregistré, sans contenu
+        '400':
+          description: 'Demande invalide : VALIDATION_ERROR'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '404':
+          description: 'Introuvable : MESSAGE_NOT_FOUND'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/game/modules:
+    get:
+      tags:
+      - M8 Jeu
+      summary: Modules, avec mon meilleur score
+      operationId: gameModules
+      description: 'Accès : Utilisatrice.'
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ModuleView'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+  /api/game/modules/{moduleId}/attempts:
+    post:
+      tags:
+      - M8 Jeu
+      summary: Commence une tentative. Les bonnes réponses ne sont pas envoyées
+      operationId: gameStart
+      description: 'Accès : Utilisatrice.'
+      parameters:
+      - name: moduleId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '201':
+          description: Créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StartResponse'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '404':
+          description: 'Introuvable : MODULE_NOT_FOUND, QUIZ_NOT_AVAILABLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/game/attempts/{attemptId}/pre:
+    post:
+      tags:
+      - M8 Jeu
+      summary: Quiz avant
+      operationId: gamePre
+      description: 'Accès : Utilisatrice.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnswersRequest'
+      parameters:
+      - name: attemptId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreResult'
+        '400':
+          description: 'Demande invalide : VALIDATION_ERROR, INVALID_ANSWERS'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '404':
+          description: 'Introuvable : ATTEMPT_NOT_FOUND'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Impossible dans l''état actuel : PRE_ALREADY_DONE, ATTEMPT_FINISHED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/game/attempts/{attemptId}/finish:
+    post:
+      tags:
+      - M8 Jeu
+      summary: Quiz après, avec la correction
+      operationId: gameFinish
+      description: 'Accès : Utilisatrice.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnswersRequest'
+      parameters:
+      - name: attemptId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinishResult'
+        '400':
+          description: 'Demande invalide : VALIDATION_ERROR, INVALID_ANSWERS'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '404':
+          description: 'Introuvable : ATTEMPT_NOT_FOUND'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Impossible dans l''état actuel : PRE_QUIZ_REQUIRED, ATTEMPT_FINISHED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/game/progress:
+    get:
+      tags:
+      - M8 Jeu
+      summary: Mes tentatives
+      operationId: gameProgress
+      description: 'Accès : Utilisatrice.'
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AttemptView'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+  /api/health/profile:
+    get:
+      tags:
+      - M3 Espace santé
+      summary: Mon parcours
+      operationId: healthProfile
+      description: 'Accès : Utilisatrice.'
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthProfileResponse'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '403':
+          description: 'Accès refusé : CONSENT_REQUIRED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Introuvable : HEALTH_PROFILE_NOT_FOUND'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    put:
+      tags:
+      - M3 Espace santé
+      summary: Enregistre mon parcours (tous les champs sont facultatifs)
+      operationId: healthSaveProfile
+      description: 'Accès : Utilisatrice.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HealthProfileRequest'
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthProfileResponse'
+        '400':
+          description: 'Demande invalide : VALIDATION_ERROR, INVALID_DIAGNOSIS_YEAR, INVALID_TREATMENTS'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '403':
+          description: 'Accès refusé : CONSENT_REQUIRED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/health/checkins:
+    post:
+      tags:
+      - M3 Espace santé
+      summary: Ajoute un bilan
+      operationId: healthAddCheckin
+      description: 'Accès : Utilisatrice.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckinRequest'
+      responses:
+        '201':
+          description: Créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckinResponse'
+        '400':
+          description: 'Demande invalide : VALIDATION_ERROR, INVALID_CHECKIN_DATE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '403':
+          description: 'Accès refusé : CONSENT_REQUIRED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    get:
+      tags:
+      - M3 Espace santé
+      summary: Mes bilans, du plus récent au plus ancien
+      operationId: healthCheckins
+      description: 'Accès : Utilisatrice.'
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CheckinResponse'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '403':
+          description: 'Accès refusé : CONSENT_REQUIRED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/health/fertility:
+    get:
+      tags:
+      - M3 Espace santé
+      summary: Fiches sur la fertilité, si elle l'a demandé
+      operationId: healthFertility
+      description: 'Accès : Utilisatrice.'
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FertilityResponse'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '403':
+          description: 'Accès refusé : CONSENT_REQUIRED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/kb:
+    get:
+      tags:
+      - M4 Bibliothèque
+      summary: Fiches approuvées et non expirées
+      operationId: kbList
+      description: 'Accès : Utilisatrice.'
+      parameters:
+      - name: topic
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: language
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/KbSummary'
+        '400':
+          description: 'Demande invalide : INVALID_TOPIC, INVALID_LANGUAGE, INVALID_QUERY'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+  /api/kb/topics:
+    get:
+      tags:
+      - M4 Bibliothèque
+      summary: Sujets disponibles
+      operationId: kbTopics
+      description: 'Accès : Utilisatrice.'
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+  /api/kb/{contentId}:
+    get:
+      tags:
+      - M4 Bibliothèque
+      summary: Fiche détaillée
+      operationId: kbGet
+      description: 'Accès : Utilisatrice.'
+      parameters:
+      - name: contentId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KbItemView'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '404':
+          description: 'Introuvable : KB_NOT_FOUND'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/me/consents:
+    post:
+      tags:
+      - M7 Mes données
+      summary: Donne un consentement facultatif (Health data ou Survey)
+      operationId: mydataGrant
+      description: 'Accès : Utilisatrice.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsentChangeRequest'
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ConsentView'
+        '400':
+          description: 'Demande invalide : VALIDATION_ERROR, INVALID_PURPOSE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+    get:
+      tags:
+      - M7 Mes données
+      summary: Mes consentements, du plus ancien au plus récent
+      operationId: meMyConsents
+      description: 'Accès : Utilisatrice.'
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ConsentView'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+  /api/me/consents/withdraw:
+    post:
+      tags:
+      - M7 Mes données
+      summary: Retire un consentement facultatif
+      operationId: mydataWithdraw
+      description: 'Accès : Utilisatrice.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsentChangeRequest'
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ConsentView'
+        '400':
+          description: 'Demande invalide : VALIDATION_ERROR, INVALID_PURPOSE, USE_DELETION_REQUEST'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '409':
+          description: 'Impossible dans l''état actuel : CONSENT_NOT_ACTIVE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/me/export:
+    get:
+      tags:
+      - M7 Mes données
+      summary: Exporte mes données en JSON. health vaut null sans consentement santé
+      operationId: mydataExport
+      description: 'Accès : Utilisatrice.'
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExportResponse'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '404':
+          description: 'Introuvable : USER_NOT_FOUND'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/me/deletion-request:
+    post:
+      tags:
+      - M7 Mes données
+      summary: Demande la suppression du compte, traitée ensuite par l'équipe
+      operationId: mydataRequestDeletion
+      description: 'Accès : Utilisatrice.'
+      responses:
+        '201':
+          description: Créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataRequestView'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+  /api/me/requests:
+    get:
+      tags:
+      - M7 Mes données
+      summary: Mes demandes
+      operationId: mydataRequests
+      description: 'Accès : Utilisatrice.'
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DataRequestView'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+  /api/organisations:
+    get:
+      tags:
+      - M6 Annuaire
+      summary: Recherche un service
+      operationId: organisationSearch
+      description: 'Accès : Utilisatrice.'
+      parameters:
+      - name: governorate
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: serviceType
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OrganisationView'
+        '400':
+          description: 'Demande invalide : INVALID_GOVERNORATE, INVALID_SERVICE_TYPE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+  /api/organisations/{orgId}:
+    get:
+      tags:
+      - M6 Annuaire
+      summary: Fiche d'un service
+      operationId: organisationGet
+      description: 'Accès : Utilisatrice.'
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganisationView'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '404':
+          description: 'Introuvable : ORG_NOT_FOUND'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/staff/access-log:
+    get:
+      tags:
+      - B6 Journal d'accès
+      summary: Journal en ajout seul. Le consulter est aussi journalisé
+      operationId: accesslogList
+      description: 'Accès : Responsable des données (et Administrateur).'
+      parameters:
+      - name: staffId
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: table
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: action
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LogEntry'
+        '400':
+          description: 'Demande invalide : INVALID_ACTION'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '403':
+          description: 'Accès refusé : FORBIDDEN_ROLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/staff/dashboard:
+    get:
+      tags:
+      - B7 Tableau de bord
+      summary: Indicateurs regroupés. Un groupe de moins de 5 est masqué
+      operationId: dashboardGet
+      description: 'Accès : Équipe.'
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dashboard'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+  /api/staff/safety:
+    get:
+      tags:
+      - B3 File de sécurité
+      summary: Événements, du plus grave au moins grave
+      operationId: safetyQueue
+      description: 'Accès : Référent sécurité (et Administrateur).'
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SafetyEventView'
+        '400':
+          description: 'Demande invalide : INVALID_STATUS'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '403':
+          description: 'Accès refusé : FORBIDDEN_ROLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/staff/safety/{eventId}:
+    get:
+      tags:
+      - B3 File de sécurité
+      summary: Détail d'un événement
+      operationId: safetyGet
+      description: 'Accès : Référent sécurité (et Administrateur).'
+      parameters:
+      - name: eventId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SafetyEventView'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '403':
+          description: 'Accès refusé : FORBIDDEN_ROLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Introuvable : EVENT_NOT_FOUND'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/staff/safety/{eventId}/assign:
+    post:
+      tags:
+      - B3 File de sécurité
+      summary: Prend l'événement en charge ; l'administrateur indique un référent
+      operationId: safetyAssign
+      description: 'Accès : Référent sécurité (et Administrateur).'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignRequest'
+      parameters:
+      - name: eventId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SafetyEventView'
+        '400':
+          description: 'Demande invalide : VALIDATION_ERROR, REVIEWER_REQUIRED, INVALID_REVIEWER'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '403':
+          description: 'Accès refusé : FORBIDDEN_ROLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Introuvable : EVENT_NOT_FOUND'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Impossible dans l''état actuel : INVALID_STATE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/staff/safety/{eventId}/status:
+    post:
+      tags:
+      - B3 File de sécurité
+      summary: Fait avancer le statut. actionTaken est obligatoire pour résoudre
+      operationId: safetyStatus
+      description: 'Accès : Référent sécurité (et Administrateur).'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateStatusRequest'
+      parameters:
+      - name: eventId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SafetyEventView'
+        '400':
+          description: 'Demande invalide : VALIDATION_ERROR, STATUS_REQUIRED, ACTION_REQUIRED, INVALID_ORG'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '403':
+          description: 'Accès refusé : FORBIDDEN_ROLE, NOT_ASSIGNED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Introuvable : EVENT_NOT_FOUND'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Impossible dans l''état actuel : ASSIGN_FIRST, INVALID_TRANSITION'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/staff/auth/login:
+    post:
+      tags:
+      - B1 Connexion équipe
+      summary: Connexion d'un membre de l'équipe
+      operationId: staffauthLogin
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          description: 'Demande invalide : VALIDATION_ERROR'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 'Non connectée, jeton expiré ou identifiants refusés : BAD_CREDENTIALS'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: 'Trop de tentatives : TOO_MANY_ATTEMPTS'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/staff/me:
+    get:
+      tags:
+      - B1 Connexion équipe
+      summary: Qui suis-je
+      operationId: staffauthMe
+      description: 'Accès : Équipe.'
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffMe'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+  /api/staff/kb:
+    get:
+      tags:
+      - B2 Contenus
+      summary: Fiches, tous statuts
+      operationId: staffkbList
+      description: 'Accès : Équipe contenu, Relecteur clinique (et Administrateur).'
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StaffKbView'
+        '400':
+          description: 'Demande invalide : INVALID_STATUS'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '403':
+          description: 'Accès refusé : FORBIDDEN_ROLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      tags:
+      - B2 Contenus
+      summary: Crée un brouillon
+      operationId: staffkbCreate
+      description: 'Accès : Équipe contenu (et Administrateur).'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KbDraftRequest'
+      responses:
+        '201':
+          description: Créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffKbView'
+        '400':
+          description: 'Demande invalide : VALIDATION_ERROR'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '403':
+          description: 'Accès refusé : FORBIDDEN_ROLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/staff/kb/{contentId}:
+    get:
+      tags:
+      - B2 Contenus
+      summary: Détail d'une fiche
+      operationId: staffkbGet
+      description: 'Accès : Équipe contenu, Relecteur clinique (et Administrateur).'
+      parameters:
+      - name: contentId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffKbView'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '403':
+          description: 'Accès refusé : FORBIDDEN_ROLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Introuvable : KB_NOT_FOUND'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    put:
+      tags:
+      - B2 Contenus
+      summary: Modifie un brouillon. Une fiche approuvée donne un nouveau brouillon, avec un nouveau code
+      operationId: staffkbUpdate
+      description: 'Accès : Équipe contenu (et Administrateur).'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KbDraftRequest'
+      parameters:
+      - name: contentId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffKbView'
+        '400':
+          description: 'Demande invalide : VALIDATION_ERROR'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '403':
+          description: 'Accès refusé : FORBIDDEN_ROLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Introuvable : KB_NOT_FOUND'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Impossible dans l''état actuel : RETIRED_ITEM'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/staff/kb/{contentId}/approve:
+    post:
+      tags:
+      - B2 Contenus
+      summary: Approuve un brouillon (expiration à 12 mois par défaut)
+      operationId: staffkbApprove
+      description: 'Accès : Relecteur clinique (et Administrateur).'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApproveRequest'
+      parameters:
+      - name: contentId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffKbView'
+        '400':
+          description: 'Demande invalide : VALIDATION_ERROR, INVALID_EXPIRY'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '403':
+          description: 'Accès refusé : FORBIDDEN_ROLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Introuvable : KB_NOT_FOUND'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Impossible dans l''état actuel : INVALID_STATE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/staff/kb/{contentId}/retire:
+    post:
+      tags:
+      - B2 Contenus
+      summary: Retire une fiche
+      operationId: staffkbRetire
+      description: 'Accès : Relecteur clinique (et Administrateur).'
+      parameters:
+      - name: contentId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffKbView'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '403':
+          description: 'Accès refusé : FORBIDDEN_ROLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Introuvable : KB_NOT_FOUND'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Impossible dans l''état actuel : INVALID_STATE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/staff/organisations:
+    get:
+      tags:
+      - B4 Annuaire équipe
+      summary: Recherche dans l'annuaire
+      operationId: stafforgSearch
+      description: 'Accès : Équipe contenu, Responsable des données (et Administrateur).'
+      parameters:
+      - name: governorate
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: serviceType
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OrganisationView'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '403':
+          description: 'Accès refusé : FORBIDDEN_ROLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      tags:
+      - B4 Annuaire équipe
+      summary: Ajoute un service
+      operationId: stafforgCreate
+      description: 'Accès : Équipe contenu, Responsable des données (et Administrateur).'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrgRequest'
+      responses:
+        '201':
+          description: Créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganisationView'
+        '400':
+          description: 'Demande invalide : VALIDATION_ERROR, VERIFICATION_REQUIRED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '403':
+          description: 'Accès refusé : FORBIDDEN_ROLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/staff/organisations/alerts:
+    get:
+      tags:
+      - B4 Annuaire équipe
+      summary: Services non vérifiés depuis plus de 12 mois
+      operationId: stafforgAlerts
+      description: 'Accès : Équipe contenu, Responsable des données (et Administrateur).'
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReverifyAlert'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '403':
+          description: 'Accès refusé : FORBIDDEN_ROLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/staff/organisations/{orgId}:
+    put:
+      tags:
+      - B4 Annuaire équipe
+      summary: Modifie un service
+      operationId: stafforgUpdate
+      description: 'Accès : Équipe contenu, Responsable des données (et Administrateur).'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrgRequest'
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganisationView'
+        '400':
+          description: 'Demande invalide : VALIDATION_ERROR'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '403':
+          description: 'Accès refusé : FORBIDDEN_ROLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Introuvable : ORG_NOT_FOUND'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/staff/organisations/{orgId}/verify:
+    post:
+      tags:
+      - B4 Annuaire équipe
+      summary: Enregistre la vérification du jour
+      operationId: stafforgVerify
+      description: 'Accès : Équipe contenu, Responsable des données (et Administrateur).'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffOrgVerifyRequest'
+      parameters:
+      - name: orgId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganisationView'
+        '400':
+          description: 'Demande invalide : VALIDATION_ERROR'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '403':
+          description: 'Accès refusé : FORBIDDEN_ROLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Introuvable : ORG_NOT_FOUND'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/staff/requests:
+    get:
+      tags:
+      - B5 Demandes
+      summary: Demandes des utilisatrices
+      operationId: staffrequestList
+      description: 'Accès : Responsable des données (et Administrateur).'
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: type
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: purpose
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DataRequestStaffView'
+        '400':
+          description: 'Demande invalide : INVALID_STATUS, INVALID_TYPE, INVALID_PURPOSE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '403':
+          description: 'Accès refusé : FORBIDDEN_ROLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/staff/requests/{requestId}:
+    get:
+      tags:
+      - B5 Demandes
+      summary: Détail d'une demande
+      operationId: staffrequestGet
+      description: 'Accès : Responsable des données (et Administrateur).'
+      parameters:
+      - name: requestId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: purpose
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataRequestStaffView'
+        '400':
+          description: 'Demande invalide : INVALID_PURPOSE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '403':
+          description: 'Accès refusé : FORBIDDEN_ROLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Introuvable : REQUEST_NOT_FOUND'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/staff/requests/{requestId}/assign:
+    post:
+      tags:
+      - B5 Demandes
+      summary: Prend la demande en charge
+      operationId: staffrequestAssign
+      description: 'Accès : Responsable des données (et Administrateur).'
+      parameters:
+      - name: requestId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataRequestStaffView'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '403':
+          description: 'Accès refusé : FORBIDDEN_ROLE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Introuvable : REQUEST_NOT_FOUND'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Impossible dans l''état actuel : ALREADY_ASSIGNED, INVALID_STATE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/staff/requests/{requestId}/erase:
+    post:
+      tags:
+      - B5 Demandes
+      summary: Efface le compte lié et clôture la demande. Irréversible
+      operationId: staffrequestErase
+      description: 'Accès : Responsable des données (et Administrateur).'
+      parameters:
+      - name: requestId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataRequestStaffView'
+        '400':
+          description: 'Demande invalide : NOT_A_DELETION'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '403':
+          description: 'Accès refusé : FORBIDDEN_ROLE, NOT_ASSIGNED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Introuvable : REQUEST_NOT_FOUND'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Impossible dans l''état actuel : INVALID_STATE, NO_ACCOUNT'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/staff/requests/{requestId}/close:
+    post:
+      tags:
+      - B5 Demandes
+      summary: Clôture la demande avec la suite donnée
+      operationId: staffrequestClose
+      description: 'Accès : Responsable des données (et Administrateur).'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CloseRequest'
+      parameters:
+      - name: requestId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataRequestStaffView'
+        '400':
+          description: 'Demande invalide : VALIDATION_ERROR, INPDP_REQUIRED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '403':
+          description: 'Accès refusé : FORBIDDEN_ROLE, NOT_ASSIGNED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 'Introuvable : REQUEST_NOT_FOUND'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Impossible dans l''état actuel : INVALID_STATE'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/survey:
+    get:
+      tags:
+      - M9 Enquête
+      summary: Enquête disponible ? Déjà répondu ?
+      operationId: surveyInfo
+      description: 'Accès : Utilisatrice.'
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SurveyInfo'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+    post:
+      tags:
+      - M9 Enquête
+      summary: Envoie mes réponses (une fois par vague)
+      operationId: surveySubmit
+      description: 'Accès : Utilisatrice.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SurveyRequest'
+      responses:
+        '201':
+          description: Créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SurveyView'
+        '400':
+          description: 'Demande invalide : VALIDATION_ERROR'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '403':
+          description: 'Accès refusé : CONSENT_REQUIRED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 'Impossible dans l''état actuel : ALREADY_ANSWERED'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /api/survey/mine:
+    get:
+      tags:
+      - M9 Enquête
+      summary: Mes réponses
+      operationId: surveyMine
+      description: 'Accès : Utilisatrice.'
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SurveyView'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+  /api/me:
+    get:
+      tags:
+      - M2 Profil
+      summary: Mon profil
+      operationId: meMe
+      description: 'Accès : Utilisatrice.'
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '404':
+          description: 'Introuvable : USER_NOT_FOUND'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    put:
+      tags:
+      - M2 Profil
+      summary: Modifie mon profil
+      operationId: meUpdateMe
+      description: 'Accès : Utilisatrice.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileUpdateRequest'
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+        '400':
+          description: 'Demande invalide : VALIDATION_ERROR'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Non connectée, jeton expiré ou identifiants refusés
+        '404':
+          description: 'Introuvable : USER_NOT_FOUND'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Answer:
+      type: object
+      properties:
+        questionId:
+          type: string
+        choice:
+          type: integer
+      required:
+      - questionId
+      - choice
+    AnswersRequest:
+      type: object
+      properties:
+        answers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Answer'
+          minItems: 1
+          maxItems: 20
+      required:
+      - answers
+    ApproveRequest:
+      type: object
+      properties:
+        expiryDate:
+          type: string
+          format: date
+    AssignRequest:
+      type: object
+      properties:
+        reviewerId:
+          type: string
+          pattern: ^[A-Z]{2}-[0-9]{2,3}$
+    AttemptView:
+      type: object
+      properties:
+        attemptId:
+          type: string
+          format: uuid
+          nullable: true
+        moduleId:
+          type: string
+          nullable: true
+        attemptNumber:
+          type: integer
+        preScore:
+          type: integer
+          nullable: true
+        quizScore:
+          type: integer
+          nullable: true
+        status:
+          type: string
+          nullable: true
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+    AuthVerifyRequest:
+      type: object
+      properties:
+        phone:
+          type: string
+          minLength: 1
+        code:
+          type: string
+          minLength: 1
+          pattern: ^\d{6}$
+      required:
+      - phone
+      - code
+    Average:
+      type: object
+      properties:
+        value:
+          type: number
+          nullable: true
+        n:
+          type: integer
+          format: int64
+        hidden:
+          type: boolean
+    Bucket:
+      type: object
+      properties:
+        label:
+          type: string
+          nullable: true
+        count:
+          type: integer
+          format: int64
+          nullable: true
+        hidden:
+          type: boolean
+    ChatReply:
+      type: object
+      properties:
+        messageId:
+          type: string
+          format: uuid
+          nullable: true
+        text:
+          type: string
+          nullable: true
+        language:
+          type: string
+          nullable: true
+        distress:
+          type: boolean
+        kbItems:
+          type: array
+          items:
+            $ref: '#/components/schemas/KbSummary'
+          nullable: true
+        helpResources:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrganisationView'
+          nullable: true
+    CheckinRequest:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        sideEffects:
+          type: array
+          items:
+            type: string
+            enum:
+            - Fatigue
+            - Nausea
+            - Pain
+            - Hair loss
+            - Sleep problems
+            - Anxiety
+            - Low mood
+            - Appetite change
+            - Skin reaction
+            - Lymphedema
+            - Hot flashes
+          maxItems: 11
+      required:
+      - date
+    CheckinResponse:
+      type: object
+      properties:
+        checkinId:
+          type: string
+          format: uuid
+          nullable: true
+        date:
+          type: string
+          format: date
+          nullable: true
+        sideEffects:
+          type: array
+          items:
+            type: string
+          nullable: true
+    CloseRequest:
+      type: object
+      properties:
+        outcome:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        inpdpNotified:
+          type: boolean
+      required:
+      - outcome
+    CodeRequest:
+      type: object
+      properties:
+        phone:
+          type: string
+          minLength: 1
+      required:
+      - phone
+    CodeResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          nullable: true
+        devCode:
+          type: string
+          nullable: true
+    ConsentChangeRequest:
+      type: object
+      properties:
+        purpose:
+          type: string
+          minLength: 1
+      required:
+      - purpose
+    ConsentView:
+      type: object
+      properties:
+        consentId:
+          type: string
+          nullable: true
+        purpose:
+          type: string
+          nullable: true
+        version:
+          type: string
+          nullable: true
+        status:
+          type: string
+          nullable: true
+        givenAt:
+          type: string
+          format: date-time
+          nullable: true
+        withdrawnAt:
+          type: string
+          format: date-time
+          nullable: true
+    Consents:
+      type: object
+      properties:
+        serviceUse:
+          type: boolean
+        healthData:
+          type: boolean
+        survey:
+          type: boolean
+      required:
+      - serviceUse
+    Dashboard:
+      type: object
+      properties:
+        activeUsersLast30Days:
+          allOf:
+          - $ref: '#/components/schemas/Bucket'
+          nullable: true
+        registeredUsers:
+          allOf:
+          - $ref: '#/components/schemas/Bucket'
+          nullable: true
+        topTopics:
+          type: array
+          items:
+            $ref: '#/components/schemas/Bucket'
+          nullable: true
+        averageMessageRating:
+          allOf:
+          - $ref: '#/components/schemas/Average'
+          nullable: true
+        averageSurveySatisfaction:
+          allOf:
+          - $ref: '#/components/schemas/Average'
+          nullable: true
+        safetyEventsByStatus:
+          type: array
+          items:
+            $ref: '#/components/schemas/Bucket'
+          nullable: true
+        minGroupSize:
+          type: integer
+    DataRequestStaffView:
+      type: object
+      properties:
+        requestId:
+          type: string
+          nullable: true
+        recordType:
+          type: string
+          nullable: true
+        userPid:
+          type: string
+          nullable: true
+        handledBy:
+          type: string
+          nullable: true
+        receivedAt:
+          type: string
+          format: date
+          nullable: true
+        closedAt:
+          type: string
+          format: date
+          nullable: true
+        outcome:
+          type: string
+          nullable: true
+        inpdpNotified:
+          type: boolean
+        status:
+          type: string
+          nullable: true
+        ageDays:
+          type: integer
+    DataRequestView:
+      type: object
+      properties:
+        requestId:
+          type: string
+          nullable: true
+        recordType:
+          type: string
+          nullable: true
+        receivedAt:
+          type: string
+          format: date
+          nullable: true
+        closedAt:
+          type: string
+          format: date
+          nullable: true
+        outcome:
+          type: string
+          nullable: true
+        status:
+          type: string
+          nullable: true
+    ErrorResponse:
+      type: object
+      required:
+      - code
+      - message
+      properties:
+        code:
+          type: string
+          example: VALIDATION_ERROR
+        message:
+          type: string
+          example: Données invalides.
+        fields:
+          type: object
+          nullable: true
+          additionalProperties:
+            type: string
+          description: Un message par champ invalide
+    ExportResponse:
+      type: object
+      properties:
+        exportedAt:
+          type: string
+          format: date-time
+          nullable: true
+        profile:
+          allOf:
+          - $ref: '#/components/schemas/UserProfile'
+          nullable: true
+        consents:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConsentView'
+          nullable: true
+        health:
+          allOf:
+          - $ref: '#/components/schemas/HealthExport'
+          nullable: true
+        requests:
+          type: array
+          items:
+            $ref: '#/components/schemas/DataRequestView'
+          nullable: true
+        gameAttempts:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttemptView'
+          nullable: true
+        surveyResponses:
+          type: array
+          items:
+            $ref: '#/components/schemas/SurveyView'
+          nullable: true
+    FeedbackRequest:
+      type: object
+      properties:
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+      required:
+      - rating
+    FertilityResponse:
+      type: object
+      properties:
+        interested:
+          type: boolean
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/KbItemView'
+          nullable: true
+    FinishResult:
+      type: object
+      properties:
+        preScore:
+          type: integer
+        quizScore:
+          type: integer
+        improvement:
+          type: integer
+        review:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReviewItem'
+          nullable: true
+    HealthExport:
+      type: object
+      properties:
+        profile:
+          allOf:
+          - $ref: '#/components/schemas/HealthProfileResponse'
+          nullable: true
+        checkins:
+          type: array
+          items:
+            $ref: '#/components/schemas/CheckinResponse'
+          nullable: true
+    HealthProfileRequest:
+      type: object
+      properties:
+        cancerType:
+          type: string
+          enum:
+          - Breast
+          - Cervical
+          - Other
+          - Prefer not to say
+        carePhase:
+          type: string
+          enum:
+          - Suspicion
+          - Diagnosis
+          - Treatment
+          - Surgery
+          - Post-treatment
+          - Remission
+          - Prefer not to say
+        diagnosisPeriodBand:
+          type: string
+          enum:
+          - <1 yr
+          - 1-2 yrs
+          - 3-5 yrs
+          - '>5 yrs'
+        diagnosisYear:
+          type: integer
+          minimum: 1950
+          maximum: 2100
+        facilityType:
+          type: string
+          enum:
+          - Public hospital
+          - Private clinic
+          - Abroad
+          - Prefer not to say
+        fertilityInfoInterest:
+          type: boolean
+        treatments:
+          type: array
+          items:
+            type: string
+            enum:
+            - Surgery
+            - Reconstruction
+            - Chemotherapy
+            - Radiotherapy
+            - Hormone therapy
+            - Targeted therapy
+            - Immunotherapy
+            - Prefer not to say
+          maxItems: 8
+    HealthProfileResponse:
+      type: object
+      properties:
+        cancerType:
+          type: string
+          nullable: true
+        carePhase:
+          type: string
+          nullable: true
+        diagnosisPeriodBand:
+          type: string
+          nullable: true
+        diagnosisYear:
+          type: integer
+          nullable: true
+        facilityType:
+          type: string
+          nullable: true
+        fertilityInfoInterest:
+          type: boolean
+          nullable: true
+        treatments:
+          type: array
+          items:
+            type: string
+          nullable: true
+        updatedAt:
+          type: string
+          format: date-time
+          nullable: true
+    KbDraftRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        topic:
+          type: string
+          minLength: 1
+          maxLength: 50
+        contentText:
+          type: string
+          minLength: 1
+          maxLength: 20000
+        language:
+          type: string
+          minLength: 1
+          enum:
+          - Arabic
+          - French
+          - English
+        sourceType:
+          type: string
+          minLength: 1
+          enum:
+          - Guideline
+          - Peer-reviewed article
+          - Institutional site
+          - Clinical expert
+          - Patient association
+        sourceReference:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        evidenceLevel:
+          type: string
+          enum:
+          - High
+          - Moderate
+          - Low
+          - Expert opinion
+        localApplicability:
+          type: string
+          enum:
+          - Applies
+          - Needs adaptation
+          - Not applicable
+      required:
+      - title
+      - topic
+      - contentText
+      - language
+      - sourceType
+      - sourceReference
+    KbItemView:
+      type: object
+      properties:
+        contentId:
+          type: string
+          nullable: true
+        title:
+          type: string
+          nullable: true
+        topic:
+          type: string
+          nullable: true
+        language:
+          type: string
+          nullable: true
+        contentText:
+          type: string
+          nullable: true
+        sourceType:
+          type: string
+          nullable: true
+        sourceReference:
+          type: string
+          nullable: true
+        evidenceLevel:
+          type: string
+          nullable: true
+        reviewDate:
+          type: string
+          format: date
+          nullable: true
+        fictional:
+          type: boolean
+    KbSummary:
+      type: object
+      properties:
+        contentId:
+          type: string
+          nullable: true
+        title:
+          type: string
+          nullable: true
+        topic:
+          type: string
+          nullable: true
+        language:
+          type: string
+          nullable: true
+        evidenceLevel:
+          type: string
+          nullable: true
+        reviewDate:
+          type: string
+          format: date
+          nullable: true
+    LogEntry:
+      type: object
+      properties:
+        logId:
+          type: string
+          nullable: true
+        staffId:
+          type: string
+          nullable: true
+        tableName:
+          type: string
+          nullable: true
+        recordRef:
+          type: string
+          nullable: true
+        action:
+          type: string
+          nullable: true
+        purpose:
+          type: string
+          nullable: true
+        accessedAt:
+          type: string
+          format: date-time
+          nullable: true
+    LoginRequest:
+      type: object
+      properties:
+        login:
+          type: string
+          minLength: 1
+          maxLength: 100
+        password:
+          type: string
+          minLength: 1
+          maxLength: 200
+      required:
+      - login
+      - password
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+          nullable: true
+        staffId:
+          type: string
+          nullable: true
+        role:
+          type: string
+          nullable: true
+        expiresInSeconds:
+          type: integer
+          format: int64
+    MessageView:
+      type: object
+      properties:
+        messageId:
+          type: string
+          format: uuid
+          nullable: true
+        senderRole:
+          type: string
+          nullable: true
+        text:
+          type: string
+          nullable: true
+        timestamp:
+          type: string
+          format: date-time
+          nullable: true
+        contentId:
+          type: string
+          nullable: true
+        distress:
+          type: boolean
+        feedback:
+          type: integer
+          nullable: true
+    ModuleView:
+      type: object
+      properties:
+        moduleId:
+          type: string
+          nullable: true
+        title:
+          type: string
+          nullable: true
+        topic:
+          type: string
+          nullable: true
+        attempts:
+          type: integer
+        bestScore:
+          type: integer
+          nullable: true
+    OrgRequest:
+      type: object
+      properties:
+        orgName:
+          type: string
+          minLength: 1
+          maxLength: 200
+        serviceType:
+          type: string
+          minLength: 1
+          enum:
+          - Oncology
+          - Psychological
+          - Legal
+          - Fertility
+          - Financial
+          - Peers
+          - Prosthetics and wigs
+          - Transport
+          - CNAM aid
+        governorate:
+          type: string
+          minLength: 1
+          enum:
+          - TN-11
+          - TN-12
+          - TN-13
+          - TN-14
+          - TN-21
+          - TN-22
+          - TN-23
+          - TN-31
+          - TN-32
+          - TN-33
+          - TN-34
+          - TN-41
+          - TN-42
+          - TN-43
+          - TN-51
+          - TN-52
+          - TN-53
+          - TN-61
+          - TN-71
+          - TN-72
+          - TN-73
+          - TN-81
+          - TN-82
+          - TN-83
+        contactPhone:
+          type: string
+          pattern: ^[+0-9 ]{8,20}$
+        address:
+          type: string
+          maxLength: 500
+        cost:
+          type: string
+          enum:
+          - Free
+          - Covered by CNAM
+          - Paid
+          - Unknown
+        languages:
+          type: array
+          items:
+            type: string
+            enum:
+            - Arabic
+            - French
+            - English
+          minItems: 1
+          maxItems: 3
+        verificationMethod:
+          type: string
+          enum:
+          - Phone call
+          - Site visit
+          - Partner confirmation
+      required:
+      - orgName
+      - serviceType
+      - governorate
+      - languages
+    OrganisationView:
+      type: object
+      properties:
+        orgId:
+          type: string
+          nullable: true
+        orgName:
+          type: string
+          nullable: true
+        serviceType:
+          type: string
+          nullable: true
+        governorate:
+          type: string
+          nullable: true
+        contactPhone:
+          type: string
+          nullable: true
+        address:
+          type: string
+          nullable: true
+        cost:
+          type: string
+          nullable: true
+        verifiedDate:
+          type: string
+          format: date
+          nullable: true
+        verificationMethod:
+          type: string
+          nullable: true
+        languages:
+          type: array
+          items:
+            type: string
+          nullable: true
+    PreResult:
+      type: object
+      properties:
+        preScore:
+          type: integer
+        correctCount:
+          type: integer
+        total:
+          type: integer
+    ProfileUpdateRequest:
+      type: object
+      properties:
+        ageBand:
+          type: string
+          minLength: 1
+          enum:
+          - 18-29
+          - 30-39
+          - 40-49
+          - 50-59
+          - 60+
+        governorate:
+          type: string
+          minLength: 1
+          enum:
+          - TN-11
+          - TN-12
+          - TN-13
+          - TN-14
+          - TN-21
+          - TN-22
+          - TN-23
+          - TN-31
+          - TN-32
+          - TN-33
+          - TN-34
+          - TN-41
+          - TN-42
+          - TN-43
+          - TN-51
+          - TN-52
+          - TN-53
+          - TN-61
+          - TN-71
+          - TN-72
+          - TN-73
+          - TN-81
+          - TN-82
+          - TN-83
+        preferredLanguage:
+          type: string
+          minLength: 1
+          enum:
+          - Arabic
+          - French
+          - English
+      required:
+      - ageBand
+      - governorate
+      - preferredLanguage
+    QuestionView:
+      type: object
+      properties:
+        id:
+          type: string
+          nullable: true
+        text:
+          type: string
+          nullable: true
+        options:
+          type: array
+          items:
+            type: string
+          nullable: true
+    RegisterRequest:
+      type: object
+      properties:
+        phone:
+          type: string
+          minLength: 1
+        ageConfirmed18Plus:
+          type: boolean
+        ageBand:
+          type: string
+          minLength: 1
+          enum:
+          - 18-29
+          - 30-39
+          - 40-49
+          - 50-59
+          - 60+
+        governorate:
+          type: string
+          minLength: 1
+          enum:
+          - TN-11
+          - TN-12
+          - TN-13
+          - TN-14
+          - TN-21
+          - TN-22
+          - TN-23
+          - TN-31
+          - TN-32
+          - TN-33
+          - TN-34
+          - TN-41
+          - TN-42
+          - TN-43
+          - TN-51
+          - TN-52
+          - TN-53
+          - TN-61
+          - TN-71
+          - TN-72
+          - TN-73
+          - TN-81
+          - TN-82
+          - TN-83
+        preferredLanguage:
+          type: string
+          minLength: 1
+          enum:
+          - Arabic
+          - French
+          - English
+        displayName:
+          type: string
+          maxLength: 100
+        consents:
+          $ref: '#/components/schemas/Consents'
+      required:
+      - phone
+      - ageConfirmed18Plus
+      - ageBand
+      - governorate
+      - preferredLanguage
+      - consents
+    RegisterResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          nullable: true
+    ReverifyAlert:
+      type: object
+      properties:
+        count:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrganisationView'
+          nullable: true
+    ReviewItem:
+      type: object
+      properties:
+        questionId:
+          type: string
+          nullable: true
+        text:
+          type: string
+          nullable: true
+        options:
+          type: array
+          items:
+            type: string
+          nullable: true
+        yourChoice:
+          type: integer
+          nullable: true
+        correctChoice:
+          type: integer
+        correct:
+          type: boolean
+        explanation:
+          type: string
+          nullable: true
+    SafetyEventView:
+      type: object
+      properties:
+        eventId:
+          type: string
+          nullable: true
+        sessionId:
+          type: string
+          nullable: true
+        reviewerId:
+          type: string
+          nullable: true
+        orgId:
+          type: string
+          nullable: true
+        triggerType:
+          type: string
+          nullable: true
+        severity:
+          type: string
+          nullable: true
+        actionTaken:
+          type: string
+          nullable: true
+        status:
+          type: string
+          nullable: true
+        flaggedAt:
+          type: string
+          format: date-time
+          nullable: true
+        resolvedAt:
+          type: string
+          format: date-time
+          nullable: true
+        referralOutcome:
+          type: string
+          nullable: true
+        resolutionDelaySeconds:
+          type: integer
+          format: int64
+          nullable: true
+    SendMessageRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 1000
+      required:
+      - text
+    SessionView:
+      type: object
+      properties:
+        sessionId:
+          type: string
+          format: uuid
+          nullable: true
+        startedAt:
+          type: string
+          format: date-time
+          nullable: true
+    StaffKbView:
+      type: object
+      properties:
+        contentId:
+          type: string
+          nullable: true
+        title:
+          type: string
+          nullable: true
+        topic:
+          type: string
+          nullable: true
+        contentText:
+          type: string
+          nullable: true
+        language:
+          type: string
+          nullable: true
+        sourceType:
+          type: string
+          nullable: true
+        sourceReference:
+          type: string
+          nullable: true
+        evidenceLevel:
+          type: string
+          nullable: true
+        localApplicability:
+          type: string
+          nullable: true
+        version:
+          type: string
+          nullable: true
+        status:
+          type: string
+          nullable: true
+        clinicalReviewer:
+          type: string
+          nullable: true
+        reviewDate:
+          type: string
+          format: date
+          nullable: true
+        expiryDate:
+          type: string
+          format: date
+          nullable: true
+        supersededBy:
+          type: string
+          nullable: true
+        fictional:
+          type: boolean
+    StaffMe:
+      type: object
+      properties:
+        staffId:
+          type: string
+          nullable: true
+        role:
+          type: string
+          nullable: true
+    StaffOrgVerifyRequest:
+      type: object
+      properties:
+        verificationMethod:
+          type: string
+          minLength: 1
+          enum:
+          - Phone call
+          - Site visit
+          - Partner confirmation
+      required:
+      - verificationMethod
+    StartResponse:
+      type: object
+      properties:
+        attemptId:
+          type: string
+          format: uuid
+          nullable: true
+        attemptNumber:
+          type: integer
+        moduleId:
+          type: string
+          nullable: true
+        title:
+          type: string
+          nullable: true
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuestionView'
+          nullable: true
+    SurveyInfo:
+      type: object
+      properties:
+        available:
+          type: boolean
+        alreadyAnswered:
+          type: boolean
+        wave:
+          type: string
+          nullable: true
+        unmetNeedOptions:
+          type: array
+          items:
+            type: string
+          nullable: true
+        supportSourceOptions:
+          type: array
+          items:
+            type: string
+          nullable: true
+    SurveyRequest:
+      type: object
+      properties:
+        unmetNeeds:
+          type: array
+          items:
+            type: string
+            enum:
+            - Information
+            - Emotional
+            - Financial
+            - Legal
+            - Fertility
+            - Practical
+            - Other
+          maxItems: 7
+        supportSources:
+          type: array
+          items:
+            type: string
+            enum:
+            - Family
+            - Peers
+            - Association
+            - Clinician
+            - Online
+            - CHIFAA
+          maxItems: 6
+        satisfaction:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment:
+          type: string
+          maxLength: 2000
+      required:
+      - satisfaction
+    SurveyView:
+      type: object
+      properties:
+        responseId:
+          type: string
+          format: uuid
+          nullable: true
+        wave:
+          type: string
+          nullable: true
+        date:
+          type: string
+          format: date
+          nullable: true
+        unmetNeeds:
+          type: array
+          items:
+            type: string
+          nullable: true
+        supportSources:
+          type: array
+          items:
+            type: string
+          nullable: true
+        satisfaction:
+          type: integer
+          nullable: true
+        comment:
+          type: string
+          nullable: true
+    TokenResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+          nullable: true
+        tokenType:
+          type: string
+          nullable: true
+        expiresInSeconds:
+          type: integer
+          format: int64
+    UpdateStatusRequest:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - In progress
+          - Resolved
+          - Closed
+        actionTaken:
+          type: string
+          enum:
+          - Resource shared
+          - Human contacted
+          - Referral
+          - None needed
+        orgId:
+          type: string
+          pattern: ^ORG-[0-9]{3}$
+        referralOutcome:
+          type: string
+          enum:
+          - Contacted
+          - Attended
+          - Declined
+          - Unknown
+          - N/A
+    UserProfile:
+      type: object
+      properties:
+        userPid:
+          type: string
+          format: uuid
+          nullable: true
+        ageBand:
+          type: string
+          nullable: true
+        governorate:
+          type: string
+          nullable: true
+        preferredLanguage:
+          type: string
+          nullable: true
+        registrationDate:
+          type: string
+          format: date
+          nullable: true
+        lastActiveDate:
+          type: string
+          format: date
+          nullable: true
