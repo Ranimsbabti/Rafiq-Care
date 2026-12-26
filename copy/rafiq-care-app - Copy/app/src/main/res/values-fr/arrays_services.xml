@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Même ordre que les tableaux de Choices.java. -->
+    <string-array name="kb_topics_display">
+        <item>Activité physique</item>
+        <item>Chirurgie</item>
+        <item>Droits et aide financière</item>
+        <item>Effets secondaires</item>
+        <item>Fertilité</item>
+        <item>Nutrition</item>
+        <item>Prothèses et perruques</item>
+        <item>Radiothérapie</item>
+        <item>Soutien psychologique</item>
+        <item>Suivi après traitement</item>
+    </string-array>
+
+    <string-array name="evidence_levels_display">
+        <item>Élevé</item>
+        <item>Modéré</item>
+        <item>Faible</item>
+        <item>Avis d\'expert</item>
+    </string-array>
+
+    <string-array name="service_types_display">
+        <item>Oncologie</item>
+        <item>Soutien psychologique</item>
+        <item>Aide juridique</item>
+        <item>Fertilité</item>
+        <item>Aide financière</item>
+        <item>Groupes de pairs</item>
+        <item>Prothèses et perruques</item>
+        <item>Transport</item>
+        <item>Aide CNAM</item>
+    </string-array>
+
+    <string-array name="costs_display">
+        <item>Gratuit</item>
+        <item>Pris en charge par la CNAM</item>
+        <item>Payant</item>
+        <item>Non précisé</item>
+    </string-array>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_title">اطرحي سؤالا</string>
+    <string name="chat_disclaimer">ردود آلية مبنية على بطاقات معتمدة. هذا ليس رأيا طبيا.</string>
+    <string name="chat_hint">اكتبي سؤالك…</string>
+    <string name="btn_send">إرسال</string>
+    <string name="chat_welcome">مرحبا، يمكنني إرشادك إلى بطاقات معلومات. لا أقدّم تشخيصا ولا جرعات.</string>
+    <string name="chat_kb_header">بطاقات قد تساعدك (المسي للقراءة):</string>
+    <string name="chat_help_header">خدمات يمكنها الاستماع إليك (المسي للاتصال):</string>
+</resources>

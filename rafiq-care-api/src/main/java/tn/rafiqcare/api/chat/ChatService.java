@@ -142,6 +142,19 @@ public class ChatService {
         return new ChatReply(aiId, reply, lang, distress, items, help);
     }
 
+    /** Enregistre (ou remplace) la note d'une réponse. Message d'une autre utilisatrice = introuvable. */
+    public void rate(UUID userPid, String messageId, int rating) {
+        UUID mid;
+        try {
+            mid = UUID.fromString(messageId);
+        } catch (IllegalArgumentException e) {
+            throw messageNotFound();
+        }
+        if (chats.saveFeedback(mid, userPid, rating) == 0) {
+            throw messageNotFound();
+        }
+    }
+
     /** Classe les fiches par nombre de mots trouvés (titre ×3, thème ×2, texte ×1). */
     List<KbItemView> rank(List<String> keywords, String preferredLanguage) {
         if (keywords.isEmpty()) {
@@ -194,6 +207,10 @@ public class ChatService {
 
     private static ApiException notFound() {
         return new ApiException(HttpStatus.NOT_FOUND, "SESSION_NOT_FOUND", "Conversation introuvable.");
+    }
+
+    private static ApiException messageNotFound() {
+        return new ApiException(HttpStatus.NOT_FOUND, "MESSAGE_NOT_FOUND", "Réponse introuvable.");
     }
 
     private static KbSummary toSummary(KbItemView i) {

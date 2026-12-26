@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Même ordre que les tableaux de Choices.java. -->
+    <string-array name="cancer_types_display">
+        <item>Not answered</item>
+        <item>Breast</item>
+        <item>Cervical</item>
+        <item>Other</item>
+        <item>I prefer not to say</item>
+    </string-array>
+
+    <string-array name="care_phases_display">
+        <item>Not answered</item>
+        <item>Suspicion</item>
+        <item>Diagnosis</item>
+        <item>Treatment</item>
+        <item>Surgery</item>
+        <item>After treatment</item>
+        <item>Remission</item>
+        <item>I prefer not to say</item>
+    </string-array>
+
+    <string-array name="diagnosis_bands_display">
+        <item>I prefer not to say</item>
+        <item>Less than 1 year</item>
+        <item>1 to 2 years</item>
+        <item>3 to 5 years</item>
+        <item>More than 5 years</item>
+    </string-array>
+
+    <string-array name="facility_types_display">
+        <item>Not answered</item>
+        <item>Public hospital</item>
+        <item>Private clinic</item>
+        <item>Abroad</item>
+        <item>I prefer not to say</item>
+    </string-array>
+
+    <string-array name="treatments_display">
+        <item>Surgery</item>
+        <item>Reconstruction</item>
+        <item>Chemotherapy</item>
+        <item>Radiotherapy</item>
+        <item>Hormone therapy</item>
+        <item>Targeted therapy</item>
+        <item>Immunotherapy</item>
+        <item>I prefer not to say</item>
+    </string-array>
+
+    <string-array name="side_effects_display">
+        <item>Fatigue</item>
+        <item>Nausea</item>
+        <item>Pain</item>
+        <item>Hair loss</item>
+        <item>Sleep problems</item>
+        <item>Anxiety</item>
+        <item>Low mood</item>
+        <item>Appetite change</item>
+        <item>Skin reaction</item>
+        <item>Lymphedema</item>
+        <item>Hot flashes</item>
+    </string-array>
+</resources>

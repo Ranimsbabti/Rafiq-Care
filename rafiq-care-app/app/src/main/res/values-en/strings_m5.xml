@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_title">Ask a question</string>
+    <string name="chat_limits">Automatic answers taken from the library sheets. No diagnosis, no dosage. This chat replaces neither your care team nor emergency services.</string>
+    <string name="chat_welcome">Hello. Write your question in simple words, for example: \"I would like information about nutrition\".</string>
+    <string name="chat_hint">Your message</string>
+    <string name="btn_send">Send</string>
+    <string name="chat_conversations">My conversations</string>
+    <string name="chat_new">New conversation</string>
+    <string name="chat_session">Conversation</string>
+    <string name="chat_no_session">No conversations yet.</string>
+    <string name="chat_open_sheet">Read the suggested sheet</string>
+    <string name="chat_all_help">See psychological support services</string>
+    <string name="chat_call">Call %1$s</string>
+    <string name="chat_rate">Did this answer help you? (1 to 5)</string>
+    <string name="chat_not_sent">Your message was not sent: the server cannot be reached. It is still in the text box. If you need to talk to someone, the directory can open offline if you have viewed it before.</string>
+    <string name="error_session_not_found">This conversation cannot be found.</string>
+    <string name="error_message_not_found">This answer cannot be rated.</string>
+</resources>

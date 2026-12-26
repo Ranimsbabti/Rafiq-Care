@@ -6,6 +6,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -47,5 +48,13 @@ public class ChatController {
     public ChatReply send(@AuthenticationPrincipal AuthUser user, @PathVariable String sessionId,
                           @Valid @RequestBody SendMessageRequest request) {
         return chat.send(user.userPid(), sessionId, request.text());
+    }
+
+    /** Avis : une note de 1 à 5 sur une réponse. */
+    @PutMapping("/messages/{messageId}/feedback")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void rate(@AuthenticationPrincipal AuthUser user, @PathVariable String messageId,
+                     @Valid @RequestBody FeedbackRequest request) {
+        chat.rate(user.userPid(), messageId, request.rating());
     }
 }

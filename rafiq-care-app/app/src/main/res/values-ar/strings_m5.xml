@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_title">اطرحي سؤالا</string>
+    <string name="chat_limits">إجابات آلية من بطاقات المكتبة. لا تشخيص ولا جرعات أدوية. هذه المحادثة لا تغني عن فريقك الطبي ولا عن خدمات الطوارئ.</string>
+    <string name="chat_welcome">مرحبا. اكتبي سؤالك بكلمات بسيطة، مثلا: «أريد معلومات عن التغذية».</string>
+    <string name="chat_hint">رسالتك</string>
+    <string name="btn_send">إرسال</string>
+    <string name="chat_conversations">محادثاتي</string>
+    <string name="chat_new">محادثة جديدة</string>
+    <string name="chat_session">محادثة</string>
+    <string name="chat_no_session">لا توجد محادثات حاليا.</string>
+    <string name="chat_open_sheet">قراءة البطاقة المقترحة</string>
+    <string name="chat_all_help">عرض خدمات الدعم النفسي</string>
+    <string name="chat_call">اتصال %1$s</string>
+    <string name="chat_rate">هل ساعدتك هذه الإجابة؟ (من 1 إلى 5)</string>
+    <string name="chat_not_sent">لم تُرسل رسالتك: تعذر الاتصال بالخادم. بقيت الرسالة في خانة الكتابة. إذا كنت بحاجة إلى التحدث مع شخص ما، يمكن فتح الدليل دون اتصال إذا سبق لك الاطلاع عليه.</string>
+    <string name="error_session_not_found">هذه المحادثة غير موجودة.</string>
+    <string name="error_message_not_found">لا يمكن تقييم هذه الإجابة.</string>
+</resources>

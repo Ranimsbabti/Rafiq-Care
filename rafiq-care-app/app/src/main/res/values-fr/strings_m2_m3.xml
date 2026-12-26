@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_profile">Mon profil</string>
+    <string name="saved">Enregistré.</string>
+    <string name="btn_save">Enregistrer</string>
+    <string name="btn_retry">Réessayer</string>
+    <string name="profile_title">Mon profil</string>
+    <string name="profile_language_note">La langue choisie est aussi celle de l\'application.</string>
+    <string name="health_title">Mon espace santé</string>
+    <string name="health_intro">Ces informations restent facultatives. Elles servent à personnaliser l\'application et ne remplacent pas un avis médical.</string>
+    <string name="health_journey">Mon parcours</string>
+    <string name="health_checkin">Nouveau bilan</string>
+    <string name="health_history">Historique de mes bilans</string>
+    <string name="health_fertility">Informations sur la fertilité</string>
+    <string name="journey_note">Vous pouvez laisser un champ vide ou choisir « Je préfère ne pas répondre ».</string>
+    <string name="label_cancer_type">Type de cancer</string>
+    <string name="label_care_phase">Étape du parcours</string>
+    <string name="label_diagnosis_year">Année du diagnostic</string>
+    <string name="hint_diagnosis_year">Ex. 2023 (facultatif)</string>
+    <string name="label_diagnosis_band">Ou ancienneté du diagnostic</string>
+    <string name="diagnosis_band_note">Si vous donnez l\'année, l\'ancienneté est calculée automatiquement.</string>
+    <string name="label_facility">Lieu de prise en charge</string>
+    <string name="label_treatments">Traitements reçus ou en cours</string>
+    <string name="label_fertility">Souhaitez-vous des informations sur la fertilité ?</string>
+    <string name="yes">Oui</string>
+    <string name="no">Non</string>
+    <string name="prefer_not_to_say">Je préfère ne pas répondre</string>
+    <string name="checkin_date">Date : %1$s</string>
+    <string name="checkin_question">Quels effets avez-vous ressentis ?</string>
+    <string name="checkin_note">Si vous n\'avez rien ressenti, enregistrez sans rien cocher. En cas de symptôme inquiétant, contactez votre équipe soignante.</string>
+    <string name="history_empty">Aucun bilan pour le moment.</string>
+    <string name="chart_title">Nombre d\'effets notés par bilan</string>
+    <string name="chart_note">7 derniers bilans au maximum. Ce graphique n\'est pas une évaluation médicale.</string>
+    <string name="chart_description">Graphique du nombre d\'effets pour les %1$d derniers bilans. Le détail est dans la liste ci-dessous.</string>
+    <string name="no_side_effect">Aucun effet noté</string>
+    <string name="fertility_intro">Voici les fiches de la bibliothèque sur ce sujet.</string>
+    <string name="fertility_empty">Aucune fiche n\'est disponible sur ce sujet pour le moment.</string>
+    <string name="fertility_not_interested">Pour voir ces fiches, répondez « Oui » à la question sur la fertilité dans « Mon parcours ».</string>
+    <string name="kb_source">Source : %1$s\nRevue le : %2$s</string>
+    <string name="kb_fictional">Contenu fictif – non validé</string>
+    <string name="error_consent_required">Cet espace demande votre consentement pour les données de santé.</string>
+    <string name="error_diagnosis_year">Entrez une année entre 1950 et aujourd\'hui.</string>
+    <string name="error_checkin_date">La date du bilan ne peut pas être dans le futur.</string>
+</resources>

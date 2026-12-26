@@ -57,17 +57,35 @@ public class ChatRepository {
                 """, UUID.class, sessionId, contentId, text, language, topicTag, distress, latencyMs);
     }
 
+    /**
+     * La question et sa réponse sont écrites dans la même transaction, donc now() leur donne la même
+     * heure : à heure égale, la question passe en premier.
+     */
     public List<MessageView> history(UUID sessionId) {
         return jdbc.query("""
-                SELECT message_id, sender_role, message_text, message_timestamp, content_id, distress_flag
-                FROM messages WHERE session_id = ? ORDER BY message_timestamp, message_id
+                SELECT message_id, sender_role, message_text, message_timestamp, content_id, distress_flag, user_feedback
+                FROM messages WHERE session_id = ?
+                ORDER BY message_timestamp, CASE sender_role WHEN 'User' THEN 0 ELSE 1 END, message_id
                 """, (rs, i) -> new MessageView(
                 rs.getObject("message_id", UUID.class),
                 rs.getString("sender_role"),
                 rs.getString("message_text"),
                 rs.getObject("message_timestamp", OffsetDateTime.class),
                 rs.getString("content_id"),
-                rs.getBoolean("distress_flag")), sessionId);
+                rs.getBoolean("distress_flag"),
+                rs.getObject("user_feedback") == null ? null : rs.getInt("user_feedback")), sessionId);
+    }
+
+    /**
+     * Note de 1 à 5 sur une réponse du chat. Le filtre sur user_pid et 'AI' garantit qu'on ne note que
+     * les réponses de ses propres conversations. Retourne le nombre de lignes modifiées (0 ou 1).
+     */
+    public int saveFeedback(UUID messageId, UUID userPid, int rating) {
+        return jdbc.update("""
+                UPDATE messages m SET user_feedback = ?
+                FROM chat_sessions s
+                WHERE s.session_id = m.session_id AND m.message_id = ? AND s.user_pid = ? AND m.sender_role = 'AI'
+                """, rating, messageId, userPid);
     }
 
     /** Événement de sécurité ouvert (file de revue humaine). */

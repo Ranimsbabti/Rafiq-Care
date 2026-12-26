@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_profile">My profile</string>
+    <string name="saved">Saved.</string>
+    <string name="btn_save">Save</string>
+    <string name="btn_retry">Try again</string>
+    <string name="profile_title">My profile</string>
+    <string name="profile_language_note">The language you choose is also used for the app.</string>
+    <string name="health_title">My health space</string>
+    <string name="health_intro">This information is optional. It is used to personalise the app and does not replace medical advice.</string>
+    <string name="health_journey">My care journey</string>
+    <string name="health_checkin">New check-in</string>
+    <string name="health_history">My check-in history</string>
+    <string name="health_fertility">Fertility information</string>
+    <string name="journey_note">You can leave a field empty or choose \"I prefer not to say\".</string>
+    <string name="label_cancer_type">Type of cancer</string>
+    <string name="label_care_phase">Stage of care</string>
+    <string name="label_diagnosis_year">Year of diagnosis</string>
+    <string name="hint_diagnosis_year">E.g. 2023 (optional)</string>
+    <string name="label_diagnosis_band">Or time since diagnosis</string>
+    <string name="diagnosis_band_note">If you give the year, the time since diagnosis is worked out for you.</string>
+    <string name="label_facility">Place of care</string>
+    <string name="label_treatments">Past or current treatments</string>
+    <string name="label_fertility">Would you like information about fertility?</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="prefer_not_to_say">I prefer not to say</string>
+    <string name="checkin_date">Date: %1$s</string>
+    <string name="checkin_question">Which effects have you felt?</string>
+    <string name="checkin_note">If you felt nothing, save without ticking anything. If a symptom worries you, contact your care team.</string>
+    <string name="history_empty">No check-ins yet.</string>
+    <string name="chart_title">Number of effects noted per check-in</string>
+    <string name="chart_note">Up to the last 7 check-ins. This chart is not a medical assessment.</string>
+    <string name="chart_description">Chart of the number of effects, check-ins shown: %1$d. Details are in the list below.</string>
+    <string name="no_side_effect">No effects noted</string>
+    <string name="fertility_intro">Here are the library sheets on this topic.</string>
+    <string name="fertility_empty">No sheets are available on this topic at the moment.</string>
+    <string name="fertility_not_interested">To see these sheets, answer \"Yes\" to the fertility question in \"My care journey\".</string>
+    <string name="kb_source">Source: %1$s\nReviewed: %2$s</string>
+    <string name="kb_fictional">Fictional content – not validated</string>
+    <string name="error_consent_required">This space requires your consent for health data.</string>
+    <string name="error_diagnosis_year">Enter a year between 1950 and today.</string>
+    <string name="error_checkin_date">The check-in date cannot be in the future.</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_title">Poser une question</string>
+    <string name="chat_limits">Réponses automatiques, tirées des fiches de la bibliothèque. Aucun diagnostic, aucune posologie. Ce chat ne remplace ni votre équipe soignante ni les urgences.</string>
+    <string name="chat_welcome">Bonjour. Écrivez votre question avec des mots simples, par exemple : « Je voudrais des informations sur la nutrition ».</string>
+    <string name="chat_hint">Votre message</string>
+    <string name="btn_send">Envoyer</string>
+    <string name="chat_conversations">Mes conversations</string>
+    <string name="chat_new">Nouvelle conversation</string>
+    <string name="chat_session">Conversation</string>
+    <string name="chat_no_session">Aucune conversation pour le moment.</string>
+    <string name="chat_open_sheet">Lire la fiche proposée</string>
+    <string name="chat_all_help">Voir les services de soutien psychologique</string>
+    <string name="chat_call">Appeler %1$s</string>
+    <string name="chat_rate">Cette réponse vous a-t-elle aidée ? (1 à 5)</string>
+    <string name="chat_not_sent">Votre message n\'a pas été envoyé : le serveur est injoignable. Il est resté dans la zone de saisie. Si vous avez besoin de parler à quelqu\'un, l\'annuaire peut s\'ouvrir hors ligne si vous l\'avez déjà consulté.</string>
+    <string name="error_session_not_found">Cette conversation est introuvable.</string>
+    <string name="error_message_not_found">Cette réponse ne peut pas être notée.</string>
+</resources>

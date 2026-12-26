@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_title">Ask a question</string>
+    <string name="chat_disclaimer">Automatic answers based on validated sheets. This is not medical advice.</string>
+    <string name="chat_hint">Type your question…</string>
+    <string name="btn_send">Send</string>
+    <string name="chat_welcome">Hello, I can point you to information sheets. I do not give diagnoses or dosages.</string>
+    <string name="chat_kb_header">Sheets that may help (tap to read):</string>
+    <string name="chat_help_header">Services that can listen to you (tap to call):</string>
+</resources>
