@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_account_deleted">Ce compte n\'existe plus. Ses données ont été effacées.</string>
+</resources>

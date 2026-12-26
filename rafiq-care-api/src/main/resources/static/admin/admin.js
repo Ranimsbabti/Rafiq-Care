@@ -520,9 +520,18 @@ async function requestDetail(id, refresh) {
         async () => done(await api("POST", "/requests/" + id + "/assign"), "Demande prise en charge.")),
       !r.closedAt && !mine && el("p", { class: "notice" }, "Cette demande est prise en charge par " + r.handledBy + "."),
       !r.closedAt && mine && [
-        r.recordType === "Deletion request" && el("p", { class: "notice warn" },
-          "Clôturer cette demande n'efface pas les données. Effacez d'abord le compte dans la base, puis décrivez ici ce qui a été fait."),
-        form("Clôturer la demande", [
+        r.recordType === "Deletion request" && r.userPid && (r.handledBy
+          ? form("Effacer le compte et clôturer", el("p", { class: "notice warn" },
+              "Efface définitivement le profil, l'identité, les données de santé, les conversations, le jeu et les enquêtes. "
+              + "Les consentements et cette demande restent comme preuve, sans lien avec la personne."), async () => {
+              if (!confirm("Effacer définitivement le compte lié à " + id + " ? Cette action est irréversible.")) return;
+              done(await api("POST", "/requests/" + id + "/erase"), "Compte effacé et demande clôturée.");
+            }, "danger")
+          : el("p", { class: "notice" }, "Prenez la demande en charge pour pouvoir effacer le compte.")),
+        r.recordType === "Deletion request" && r.userPid && el("h2", null, "Clôturer sans effacer"),
+        r.recordType === "Deletion request" && r.userPid && el("p", { class: "muted" },
+          "Par exemple si l'utilisatrice a changé d'avis. Le compte reste intact."),
+        form(r.recordType === "Deletion request" && r.userPid ? "Clôturer sans effacer" : "Clôturer la demande", [
           field("Suite donnée", "outcome", { textarea: true, required: true, maxlength: 2000 }),
           incident && field("INPDP notifiée", "inpdpNotified", { options: { true: "Oui", false: "Non" }, empty: "Choisir", required: true })
         ].filter(Boolean), async v => done(await api("POST", "/requests/" + id + "/close",

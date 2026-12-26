@@ -9,13 +9,14 @@ import tn.rafiqcare.api.staff.StaffRequestDtos.*;
 
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.regex.Pattern;
 
 /**
  * B5 : traitement des demandes des utilisatrices (accès, rectification, suppression, retrait de
  * consentement, incident). Réservé au Data steward (et à l'Admin). Chaque consultation est journalisée (B6).
- * La clôture enregistre la date et le résultat ; l'effacement effectif des données reste une opération
- * manuelle de l'équipe (documentée dans le résultat).
+ * Une demande de suppression se traite avec erase() : le compte est effacé et la demande clôturée dans
+ * la même transaction (tout ou rien).
  */
 @Service
 public class StaffRequestService {
@@ -23,6 +24,9 @@ public class StaffRequestService {
     private static final Pattern REQUEST_ID = Pattern.compile("^REQ-[0-9]{3}$");
     private static final Set<String> TYPES = Set.of("Access request", "Rectification", "Deletion request",
             "Consent withdrawal", "Incident / breach");
+
+    private static final String ERASED = "Compte et données personnelles effacés. Consentements et demandes conservés "
+            + "comme preuve, sans lien avec la personne.";
 
     private final StaffRequestRepository repo;
     private final AccessLogService accessLog;
@@ -84,6 +88,34 @@ public class StaffRequestService {
         }
         if (repo.close(requestId, me.staffId(), body.outcome().trim(), body.inpdpNotified()) == 0) {
             throw conflict();
+        }
+        accessLog.record(me, "data_requests", requestId, "Edit", "Support");
+        return load(requestId);
+    }
+
+    /**
+     * Efface le compte. Il faut avoir pris la demande en charge : une action irréversible a toujours un
+     * responsable identifié. Le journal garde le numéro de la demande, pas le pseudonyme effacé.
+     */
+    @Transactional
+    public DataRequestStaffView erase(StaffUser me, String requestId) {
+        me.requireRole(StaffUser.DATA_STEWARD);
+        DataRequestStaffView r = load(requestId);
+        if (!"Deletion request".equals(r.recordType())) {
+            throw bad("NOT_A_DELETION", "Cette demande n'est pas une demande de suppression.");
+        }
+        if (r.closedAt() != null) {
+            throw conflict();
+        }
+        if (r.handledBy() == null || (!r.handledBy().equals(me.staffId()) && !me.isAdmin())) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "NOT_ASSIGNED", "Prenez d'abord la demande en charge.");
+        }
+        if (r.userPid() == null || repo.deleteUser(UUID.fromString(r.userPid())) == 0) {
+            throw new ApiException(HttpStatus.CONFLICT, "NO_ACCOUNT", "Aucun compte n'est lié à cette demande.");
+        }
+        accessLog.record(me, "users", requestId, "Delete", "Support");
+        if (repo.close(requestId, me.staffId(), ERASED, null) == 0) {
+            throw conflict(); // annule aussi l'effacement : même transaction
         }
         accessLog.record(me, "data_requests", requestId, "Edit", "Support");
         return load(requestId);

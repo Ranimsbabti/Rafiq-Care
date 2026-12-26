@@ -38,6 +38,12 @@ public class StaffRequestController {
         return requests.assign(me, requestId);
     }
 
+    /** Efface le compte lié à une demande de suppression, puis clôture la demande. Irréversible. */
+    @PostMapping("/{requestId}/erase")
+    public DataRequestStaffView erase(@AuthenticationPrincipal StaffUser me, @PathVariable String requestId) {
+        return requests.erase(me, requestId);
+    }
+
     @PostMapping("/{requestId}/close")
     public DataRequestStaffView close(@AuthenticationPrincipal StaffUser me, @PathVariable String requestId,
                                       @Valid @RequestBody CloseRequest body) {

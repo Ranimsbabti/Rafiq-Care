@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Repository
 public class StaffRequestRepository {
@@ -56,6 +57,15 @@ public class StaffRequestRepository {
     public int assign(String requestId, String staffId) {
         return jdbc.update("UPDATE data_requests SET handled_by = ? WHERE request_id = ? AND closed_at IS NULL",
                 staffId, requestId);
+    }
+
+    /**
+     * Supprime le profil. Les clés étrangères font le reste : identité, santé, conversations, jeu et
+     * enquêtes partent en cascade ; consentements, demandes et événements de sécurité restent comme
+     * preuve, avec user_pid vidé.
+     */
+    public int deleteUser(UUID userPid) {
+        return jdbc.update("DELETE FROM users WHERE user_pid = ?", userPid);
     }
 
     public int close(String requestId, String staffId, String outcome, Boolean inpdpNotified) {

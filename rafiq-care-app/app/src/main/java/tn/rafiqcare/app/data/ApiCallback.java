@@ -42,15 +42,18 @@ public abstract class ApiCallback<T> implements Callback<T> {
             onSuccess(response.body());
             return;
         }
-        if (response.code() == 401 && TokenStore.hasToken()) {
+        ApiModels.ApiError err = parse(response);
+        // Compte effacé par l'équipe à la demande de l'utilisatrice : son jeton ne sert plus à rien.
+        boolean deleted = "USER_NOT_FOUND".equals(err.code);
+        if ((response.code() == 401 || deleted) && TokenStore.hasToken()) {
             TokenStore.clear();
-            Toast.makeText(context, R.string.error_session_expired, Toast.LENGTH_LONG).show();
+            Toast.makeText(context, deleted ? R.string.error_account_deleted : R.string.error_session_expired,
+                    Toast.LENGTH_LONG).show();
             Intent i = new Intent(context, WelcomeActivity.class);
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             context.startActivity(i);
             return;
         }
-        ApiModels.ApiError err = parse(response);
         onError(err.code, display(err));
     }
 

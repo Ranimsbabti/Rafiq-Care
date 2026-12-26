@@ -9,6 +9,7 @@ import tn.rafiqcare.api.staff.StaffRequestDtos.DataRequestStaffView;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -70,6 +71,44 @@ class StaffRequestServiceTest {
         request("Access request", "DS-02", null);
         assertEquals("NOT_ASSIGNED", assertThrows(ApiException.class,
                 () -> service.close(ds, "REQ-001", new CloseRequest("ok", null))).code());
+    }
+
+    private void deletion(UUID pid, String handledBy, LocalDate closed) {
+        when(repo.find("REQ-001")).thenReturn(Optional.of(new DataRequestStaffView("REQ-001", "Deletion request",
+                pid == null ? null : pid.toString(), handledBy, LocalDate.of(2026, 12, 1), closed, null, false,
+                closed == null ? "Open" : "Closed", 3)));
+    }
+
+    @Test
+    void eraseDeletesTheAccountClosesAndLogs() {
+        UUID pid = UUID.randomUUID();
+        deletion(pid, "DS-01", null);
+        when(repo.deleteUser(pid)).thenReturn(1);
+        when(repo.close(eq("REQ-001"), eq("DS-01"), anyString(), isNull())).thenReturn(1);
+        service.erase(ds, "REQ-001");
+        verify(repo).deleteUser(pid);
+        verify(log).record(ds, "users", "REQ-001", "Delete", "Support");
+    }
+
+    @Test
+    void eraseIsRefusedWithoutRoleOrAssignmentOrOpenDeletionRequest() {
+        UUID pid = UUID.randomUUID();
+        assertEquals(403, assertThrows(ApiException.class, () -> service.erase(safety, "REQ-001")).status().value());
+        deletion(pid, null, null);
+        assertEquals("NOT_ASSIGNED", assertThrows(ApiException.class, () -> service.erase(ds, "REQ-001")).code());
+        deletion(pid, "DS-02", null);
+        assertEquals("NOT_ASSIGNED", assertThrows(ApiException.class, () -> service.erase(ds, "REQ-001")).code());
+        deletion(pid, "DS-01", LocalDate.of(2026, 12, 5));
+        assertEquals("INVALID_STATE", assertThrows(ApiException.class, () -> service.erase(ds, "REQ-001")).code());
+        request("Access request", "DS-01", null);
+        assertEquals("NOT_A_DELETION", assertThrows(ApiException.class, () -> service.erase(ds, "REQ-001")).code());
+        verify(repo, never()).deleteUser(any());
+    }
+
+    @Test
+    void eraseWithoutLinkedAccountIsAConflict() {
+        deletion(null, "DS-01", null);
+        assertEquals("NO_ACCOUNT", assertThrows(ApiException.class, () -> service.erase(ds, "REQ-001")).code());
     }
 
     @Test

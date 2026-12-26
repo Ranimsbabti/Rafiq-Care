@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_account_deleted">This account no longer exists. Its data has been erased.</string>
+</resources>
